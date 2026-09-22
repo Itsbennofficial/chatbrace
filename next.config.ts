@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
   // App Router, so there is still one deployable app.
   async rewrites() {
     // beforeFiles: these must win over the App Router, which would
-    // otherwise 404 (or serve the superseded React page) first.
+    // otherwise 404 (or serve a superseded React page) first.
     return {
       beforeFiles: [
         { source: "/", destination: "/site/index.html" },
@@ -25,6 +25,7 @@ const nextConfig: NextConfig = {
         { source: "/blog/widget-budget", destination: "/site/blog/widget-budget.html" },
         { source: "/blog", destination: "/site/blog.html" },
         { source: "/changelog", destination: "/site/changelog.html" },
+        { source: "/customers", destination: "/site/customers.html" },
         { source: "/docs/analytics", destination: "/site/docs/analytics.html" },
         { source: "/docs/install", destination: "/site/docs/install.html" },
         { source: "/docs/knowledge", destination: "/site/docs/knowledge.html" },
@@ -33,6 +34,10 @@ const nextConfig: NextConfig = {
         { source: "/product/knowledge", destination: "/site/product/knowledge.html" },
         { source: "/product/widget", destination: "/site/product/widget.html" },
         { source: "/signup", destination: "/site/signup.html" },
+        { source: "/solutions/docs", destination: "/site/solutions/docs.html" },
+        { source: "/solutions/ecommerce", destination: "/site/solutions/ecommerce.html" },
+        { source: "/solutions/saas", destination: "/site/solutions/saas.html" },
+        { source: "/solutions", destination: "/site/solutions.html" },
         { source: "/status", destination: "/site/status.html" },
       ],
       afterFiles: [],

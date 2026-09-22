@@ -158,3 +158,43 @@ a.p-card:hover { transform: translateY(-3px); }
   .p-card, a.p-card:hover, .p-feat, .p-feat:hover { transform: none; transition: none; }
   .p-ico { transition: none; }
 }
+
+/* ---------- question chips ---------- */
+.asks { list-style: none; margin: var(--sp-xl) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-sm); }
+.ask {
+  padding: .6rem 1rem; border-radius: var(--r-pill);
+  border: 1px solid var(--medium-gray); background: var(--surface);
+  font-size: var(--fs-small); color: var(--light-gray);
+  transition: border-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
+.ask:hover { border-color: var(--accent); color: var(--text); }
+
+/* ---------- inline cta band ---------- */
+.cta-band {
+  margin-top: var(--sp-xl); padding: var(--sp-2xl);
+  border: 1px solid var(--medium-gray); border-radius: var(--r-md);
+  background: radial-gradient(70% 140% at 50% 0%, rgba(238,66,27,.09), transparent 70%), var(--surface);
+  text-align: center;
+}
+.cta-band .lead { margin: var(--sp-sm) auto 0; max-width: 46ch; }
+.cta-band .ph__cta { justify-content: center; }
+
+/* ---------- plan picker (signup) ---------- */
+.plans { display: grid; gap: var(--sp-xs); margin-top: var(--sp-xs); }
+.plan { position: relative; display: block; cursor: pointer; }
+.plan input { position: absolute; opacity: 0; width: 0; height: 0; }
+.plan__box {
+  display: flex; align-items: baseline; gap: var(--sp-sm);
+  padding: .7rem .9rem; border-radius: var(--r-sm);
+  border: 1px solid var(--medium-gray); background: var(--surface);
+  transition: border-color var(--dur) var(--ease-out), background var(--dur) var(--ease-out);
+}
+.plan input:checked + .plan__box { border-color: var(--accent); background: var(--accent-deep); }
+.plan input:focus-visible + .plan__box { outline: 2px solid var(--accent); outline-offset: 2px; }
+.plan__n { font-size: var(--fs-small); font-weight: 500; }
+.plan__p { margin-left: auto; font-family: var(--font-mono); font-size: var(--fs-small); color: var(--accent-soft); }
+.plan__q { font-size: var(--fs-micro); color: var(--muted); }
+
+/* Sprite icons inherit the symbol viewBox unless pinned. */
+.btn .p-ico, .auth__oauth .p-ico { width: 1.05em; height: 1.05em; flex: 0 0 auto; }
+.auth__oauth { gap: .6em; }
