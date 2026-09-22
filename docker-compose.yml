@@ -1,0 +1,55 @@
+# The same file runs locally and in production, so "deploy" becomes
+# "run this somewhere else" rather than a second architecture.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: chatbrace
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chatbrace}
+      POSTGRES_DB: chatbrace
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Published only in dev; in production this stays on the internal
+    # network and nothing but the app can reach it.
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chatbrace"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --save 60 1 --loglevel warning
+    volumes:
+      - redisdata:/data
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    profiles: ["prod"]
+    environment:
+      DATABASE_URL: postgres://chatbrace:${POSTGRES_PASSWORD:-chatbrace}@db:5432/chatbrace
+      REDIS_URL: redis://redis:6379
+      NODE_ENV: production
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  redisdata:
