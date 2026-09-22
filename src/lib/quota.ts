@@ -1,6 +1,15 @@
 import { sql as raw } from "@/db";
 import { PLANS, type Tier } from "@/lib/plans";
 
+/**
+ * The driver this app uses returns timestamptz as STRINGS and will not
+ * serialise a JS Date as a bind parameter — it throws "Received an
+ * instance of Date". Drizzle hands us real Dates, so every raw-SQL call
+ * has to convert, with an explicit cast so the comparison is unambiguous.
+ * Getting this wrong throws on every single message.
+ */
+const ts = (d: Date) => d.toISOString();
+
 export type QuotaDecision = {
   allowed: boolean;
   isOverage: boolean;
@@ -29,7 +38,7 @@ export async function consumeQuota(
     UPDATE quota_periods
        SET messages_used = messages_used + 1
      WHERE account_id = ${accountId}
-       AND period_start = ${periodStart}
+       AND period_start = ${ts(periodStart)}::timestamptz
     RETURNING messages_used
   `;
 
@@ -52,7 +61,7 @@ export async function consumeQuota(
     await raw`
       UPDATE quota_periods
          SET overage_messages = overage_messages + 1
-       WHERE account_id = ${accountId} AND period_start = ${periodStart}
+       WHERE account_id = ${accountId} AND period_start = ${ts(periodStart)}::timestamptz
     `;
   }
 
@@ -65,6 +74,6 @@ export async function releaseQuota(accountId: string, periodStart: Date) {
   await raw`
     UPDATE quota_periods
        SET messages_used = GREATEST(0, messages_used - 1)
-     WHERE account_id = ${accountId} AND period_start = ${periodStart}
+     WHERE account_id = ${accountId} AND period_start = ${ts(periodStart)}::timestamptz
   `;
 }

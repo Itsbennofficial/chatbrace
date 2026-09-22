@@ -300,10 +300,42 @@ input::placeholder{color:var(--mu)}
           message: text,
         }),
       });
-      const data = await res.json();
+
+      // Newline-delimited JSON, so the answer appears as it is written
+      // rather than after a silent three-second pause. No parser needed —
+      // split on newlines and keep the trailing partial for the next read.
+      const reader = res.body?.getReader();
+      if (!reader) throw new Error("no body");
+      const dec = new TextDecoder();
+      let buf = "";
+      let bubble: HTMLElement | null = null;
+
+      for (;;) {
+        // Not destructured: esbuild cannot lower destructuring to the
+        // safari14 target this bundle is built for.
+        const r = await reader.read();
+        if (r.done) break;
+        buf += dec.decode(r.value, { stream: true });
+        const lines = buf.split("\n");
+        buf = lines.pop() || "";
+        for (const l of lines) {
+          if (!l) continue;
+          let ev: { type: string; text?: string; conversationId?: string };
+          try { ev = JSON.parse(l); } catch { continue; }
+          if (ev.conversationId) this.#conversationId = ev.conversationId;
+          if (ev.type === "delta" && ev.text) {
+            if (!bubble) { typing.remove(); bubble = this.#add("", "assistant"); }
+            bubble.textContent = (bubble.textContent || "") + ev.text;
+            this.#log.scrollTop = this.#log.scrollHeight;
+          } else if (ev.type === "done") {
+            typing.remove();
+            if (bubble) bubble.textContent = ev.text || bubble.textContent;
+            else this.#add(ev.text || "Sorry — something went wrong.", "assistant");
+            bubble = bubble || null;
+          }
+        }
+      }
       typing.remove();
-      this.#conversationId = data.conversationId ?? this.#conversationId;
-      this.#add(data.reply ?? "Sorry — something went wrong.", "assistant");
     } catch {
       typing.remove();
       this.#add("Sorry — I couldn't reach the server. Please try again.", "assistant");

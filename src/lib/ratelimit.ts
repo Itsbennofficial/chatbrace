@@ -68,6 +68,35 @@ export async function rateLimit(
   };
 }
 
+/**
+ * Last-seen timestamp per key, used to decide whether a prompt cache is
+ * likely warm. Same tolerant client as the limiter: no Redis means an
+ * in-process map, which is wrong across instances but only ever costs
+ * money, never correctness.
+ */
+export async function touchAndGetLast(key: string, ttlSeconds: number): Promise<number | null> {
+  const now = Date.now();
+  const r = client();
+  if (r) {
+    try {
+      const k = `seen:${key}`;
+      const prev = await r.get(k);
+      await r.set(k, String(now), "EX", ttlSeconds);
+      return prev ? Number(prev) : null;
+    } catch {
+      redisDown = true;
+    }
+  }
+  const prev = seen.get(key);
+  seen.set(key, now);
+  if (seen.size > 10_000) {
+    for (const [k, v] of seen) if (now - v > ttlSeconds * 1000) seen.delete(k);
+  }
+  return prev ?? null;
+}
+
+const seen = new Map<string, number>();
+
 /** Never store a raw IP — pseudonymise it. */
 export function hashIp(ip: string): string {
   let h = 5381;

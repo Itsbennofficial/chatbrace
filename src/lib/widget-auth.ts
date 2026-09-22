@@ -61,3 +61,15 @@ export function widgetCors(origin: string | null): HeadersInit {
     Vary: "Origin",
   };
 }
+
+/**
+ * Public by design, so this needs to be unguessable but not secret. 160
+ * bits of randomness, prefixed so a leaked key is identifiable on sight.
+ */
+export function newWidgetKey(): string {
+  const bytes = new Uint8Array(20);
+  crypto.getRandomValues(bytes);
+  let out = "";
+  for (const b of bytes) out += b.toString(36).padStart(2, "0");
+  return `cb_${out}`;
+}

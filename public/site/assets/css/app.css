@@ -1,0 +1,147 @@
+/* ============================================================ DASHBOARD
+ *
+ * Deliberately a different treatment from the marketing site.
+ *
+ * No Lenis, no scroll choreography, no blur behind anything holding data.
+ * People come here to find a row in a table, and smooth scroll makes that
+ * worse, not better. Dense, scannable, solid surfaces.
+ *
+ * Uses only tokens already defined in style.css — no new palette.
+ */
+
+.dash { min-height: 100vh; display: flex; flex-direction: column; }
+
+.dash__top {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: var(--sp-md);
+  padding: var(--sp-sm) var(--gutter);
+  /* Solid, not blurred: a blurred bar creates a containing block and the
+     account menu below it would anchor to the bar instead of the viewport. */
+  background: var(--black);
+  border-bottom: 1px solid var(--medium-gray);
+}
+.dash__brand { display: flex; align-items: center; gap: .5rem; color: var(--text); }
+.dash__brand svg { width: 1.6rem; height: 1.15rem; }
+.dash__brand b { font-size: var(--fs-small); font-weight: 500; letter-spacing: -.01em; }
+.dash__links { display: flex; gap: var(--sp-xs); margin-left: var(--sp-lg); }
+.dash__link {
+  font-family: var(--font-mono); font-size: var(--fs-micro);
+  text-transform: uppercase; letter-spacing: .06em;
+  color: var(--muted); padding: .4rem .6rem; border-radius: var(--r-sm);
+  transition: color var(--dur-fast), background var(--dur-fast);
+}
+.dash__link:hover { color: var(--text); background: var(--dark-gray); }
+.dash__link[aria-current="page"] { color: var(--accent-soft); background: var(--accent-deep); }
+.dash__who { margin-left: auto; display: flex; align-items: center; gap: var(--sp-sm); }
+.dash__email { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--muted); }
+
+.dash__body { flex: 1; padding: var(--sp-xl) var(--gutter) var(--sp-4xl); }
+.dash__wrap { max-width: 68rem; margin-inline: auto; }
+.dash__head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-md); margin-bottom: var(--sp-xl); }
+.dash__head h1 { font-size: var(--fs-h3); letter-spacing: -.02em; }
+.dash__head .btn { margin-left: auto; }
+
+/* --- cards & grid --- */
+/* minmax(0, 1fr), not 1fr: a bare 1fr track is minmax(auto, 1fr), so a wide
+   child (a textarea, a code block, a long unbroken key) sets the column's
+   min-content width and one column shoves the other out of shape. */
+.d-grid { display: grid; gap: var(--sp-md); grid-template-columns: minmax(0, 1fr); align-content: start; }
+@media (min-width: 40rem) { .d-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 60rem) { .d-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+
+.d-card {
+  background: var(--surface);
+  border: 1px solid var(--medium-gray);
+  border-radius: var(--r-md);
+  padding: var(--sp-lg);
+}
+.d-card h2, .d-card h3 { font-size: var(--fs-h5); letter-spacing: -.015em; }
+.d-card__l {
+  font-family: var(--font-mono); font-size: var(--fs-micro);
+  text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+}
+.d-card__n { font-size: var(--fs-h3); letter-spacing: -.03em; margin-top: var(--sp-2xs); }
+.d-card__s { font-size: var(--fs-micro); color: var(--muted); margin-top: var(--sp-2xs); }
+
+/* --- quota bar --- */
+.d-meter { height: .5rem; border-radius: 999px; background: var(--medium-gray); overflow: hidden; margin-top: var(--sp-sm); }
+.d-meter i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width var(--dur-slow) var(--ease-out); }
+.d-meter--over i { background: var(--accent-soft); }
+
+/* --- list rows --- */
+.d-row {
+  display: flex; align-items: center; gap: var(--sp-md);
+  padding: var(--sp-md) 0;
+  border-top: 1px solid var(--medium-gray);
+}
+.d-row:first-child { border-top: 0; }
+.d-row__n { font-size: var(--fs-body); font-weight: 500; }
+.d-row__m { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--muted); }
+.d-row__a { margin-left: auto; display: flex; gap: var(--sp-xs); }
+
+.d-dot { width: .45rem; height: .45rem; border-radius: 999px; background: #34d399; flex: 0 0 auto; }
+.d-dot--off { background: var(--gray); }
+
+/* --- forms --- */
+.d-form { display: flex; flex-direction: column; gap: var(--sp-md); }
+.d-ta {
+  width: 100%; min-height: 9rem; resize: vertical;
+  background: var(--black); color: var(--text);
+  border: 1px solid var(--medium-gray); border-radius: var(--r-sm);
+  padding: var(--sp-sm) var(--sp-md);
+  font-family: var(--font-mono); font-size: var(--fs-small); line-height: 1.6;
+}
+.d-ta:focus, .field__i:focus { outline: none; border-color: var(--accent); }
+.d-count { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--muted); }
+.d-count--over { color: var(--accent-soft); }
+
+.d-snip {
+  max-width: 100%;
+  background: var(--black); border: 1px solid var(--medium-gray); border-radius: var(--r-sm);
+  padding: var(--sp-md); overflow-x: auto;
+  font-family: var(--font-mono); font-size: var(--fs-micro); line-height: 1.7;
+  color: var(--accent-soft); white-space: pre;
+}
+
+/* --- playground --- */
+.d-play { display: flex; flex-direction: column; height: 24rem; min-width: 0; }
+.d-play__log {
+  flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: var(--sp-xs);
+  padding: var(--sp-md); background: var(--black);
+  border: 1px solid var(--medium-gray); border-radius: var(--r-sm);
+}
+.d-play__m { max-width: 80%; overflow-wrap: anywhere; padding: .55rem .8rem; border-radius: var(--r-sm); font-size: var(--fs-small); line-height: 1.55; white-space: pre-wrap; }
+.d-play__m--u { align-self: flex-end; background: var(--accent); color: #fff; }
+.d-play__m--b { align-self: flex-start; background: var(--surface-raised); color: var(--text); }
+.d-play__form { display: flex; gap: var(--sp-xs); margin-top: var(--sp-sm); }
+.d-play__form .field__i { flex: 1; }
+
+/* --- design picker --- */
+.d-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: var(--sp-xs); }
+.d-theme { position: relative; cursor: pointer; }
+.d-theme input { position: absolute; opacity: 0; width: 0; height: 0; }
+.d-theme span {
+  display: block; padding: var(--sp-sm); border-radius: var(--r-sm);
+  border: 1px solid var(--medium-gray); background: var(--black);
+  font-size: var(--fs-micro); text-align: center;
+  transition: border-color var(--dur-fast), background var(--dur-fast);
+}
+.d-theme input:checked + span { border-color: var(--accent); background: var(--accent-deep); color: var(--accent-soft); }
+.d-theme input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* --- misc --- */
+.d-note { font-size: var(--fs-small); color: var(--muted); line-height: 1.6; }
+.d-warn {
+  border: 1px solid var(--accent); background: var(--accent-deep);
+  border-radius: var(--r-sm); padding: var(--sp-md);
+  font-size: var(--fs-small); color: var(--accent-soft);
+}
+.d-err { font-size: var(--fs-small); color: #f87171; }
+.d-empty { text-align: center; padding: var(--sp-3xl) var(--sp-md); color: var(--muted); }
+
+.linky { color: var(--accent); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; }
+
+/* Light motion only — a fade, and nothing that moves the page under a cursor. */
+@media (prefers-reduced-motion: reduce) {
+  .d-meter i { transition: none; }
+}

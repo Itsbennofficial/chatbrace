@@ -15,19 +15,86 @@ export const accounts = pgTable("accounts", {
   country: char("country", { length: 2 }),
   vatNumber: text("vat_number"),
   vatValidatedAt: timestamp("vat_validated_at", { withTimezone: true }),
+  // What they picked at signup before checkout existed. The dashboard says
+  // "finish setting up Growth" instead of quietly putting them on trial.
+  pendingTier: text("pending_tier"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
-  accountId: uuid("account_id").references(() => accounts.id, { onDelete: "cascade" }).notNull(),
+  // Nullable ONLY because Better Auth inserts this row itself and knows
+  // nothing about billing accounts. provisionAccount() fills it in the
+  // create hook, and requireSession() back-fills it if that ever missed.
+  accountId: uuid("account_id").references(() => accounts.id, { onDelete: "cascade" }),
   email: text("email").notNull(),
+  // Better Auth owns this boolean and requires it. emailVerifiedAt is ours,
+  // kept for the audit trail — never read it to decide access.
+  emailVerified: boolean("email_verified").notNull().default(false),
   emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
-  passwordHash: text("password_hash"), // null for OAuth-only
-  name: text("name"),
+  name: text("name").notNull().default(""),
   image: text("image"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [uniqueIndex("users_email_idx").on(t.email)]);
+
+/* ---------------- Better Auth ----------------
+ *
+ * Property names here are Better Auth's field names, not ours: the Drizzle
+ * adapter looks up `table[fieldName]`, so renaming a property breaks auth
+ * at runtime rather than at compile time. Column names stay snake_case.
+ *
+ * The adapter is handed an EXPLICIT schema map in lib/auth.ts. Do not set
+ * `usePlural` — Better Auth's `account` model means "a linked OAuth
+ * identity", and with pluralisation it would resolve to our billing
+ * `accounts` table and write OAuth tokens into it.
+ */
+
+export const sessions = pgTable("sessions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+  token: text("token").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  uniqueIndex("sessions_token_idx").on(t.token),
+  index("sessions_user_idx").on(t.userId),
+]);
+
+export const oauthAccounts = pgTable("accounts_oauth", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+  // The PROVIDER's user id — not a ChatBrace billing account. The name is
+  // Better Auth's and cannot be changed without remapping the adapter.
+  accountId: text("account_id").notNull(),
+  providerId: text("provider_id").notNull(),
+  accessToken: text("access_token"),
+  refreshToken: text("refresh_token"),
+  idToken: text("id_token"),
+  accessTokenExpiresAt: timestamp("access_token_expires_at", { withTimezone: true }),
+  refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { withTimezone: true }),
+  scope: text("scope"),
+  // Argon2 hash for the 'credential' provider. This is the ONLY credential
+  // store — users has no password column, so there is nothing to drift.
+  password: text("password"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  index("oauth_user_idx").on(t.userId),
+  uniqueIndex("oauth_provider_idx").on(t.providerId, t.accountId),
+]);
+
+export const verifications = pgTable("verifications", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  identifier: text("identifier").notNull(),
+  value: text("value").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("verifications_identifier_idx").on(t.identifier)]);
 
 /* ---------------- billing ---------------- */
 

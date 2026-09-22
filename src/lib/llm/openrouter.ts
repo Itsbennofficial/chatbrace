@@ -4,7 +4,15 @@ import type {
 import { estimateTokens } from "./provider";
 import { specFor, shouldCache, computeCost, FALLBACK_MODEL } from "./models";
 
-const ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
+/**
+ * Overridable so the chat path can be exercised against a stub — and, more
+ * usefully, so a direct provider or a local model can be pointed at without
+ * a code change. The default is unchanged.
+ */
+const ENDPOINT =
+  process.env.OPENROUTER_BASE_URL
+    ? `${process.env.OPENROUTER_BASE_URL.replace(/\/+$/, "")}/chat/completions`
+    : "https://openrouter.ai/api/v1/chat/completions";
 
 /**
  * The only module that touches OPENROUTER_API_KEY. Upstream errors are

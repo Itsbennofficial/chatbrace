@@ -2,19 +2,28 @@ import Link from "next/link";
 import type { Theme } from "@/lib/themes";
 import { Button } from "@/components/ui/button";
 import { buildThemeSource } from "@/lib/themes/source";
+import { UnlockedSource } from "./unlocked-source";
 
 /**
  * The ONLY place plan entitlement touches the design system.
  *
  * Open designs render their source inline — it is public by intent.
- * Gated designs render NOTHING but a CTA: the source string is never
- * serialised into this page, so "view source" reveals nothing. Shipping
- * it hidden behind CSS would defeat the entire gate in one keystroke.
+ * Gated designs serialise NOTHING: the source string never enters this
+ * page, so "view source" reveals nothing. Shipping it hidden behind CSS
+ * would defeat the entire gate in one keystroke.
+ *
+ * Entitlement is resolved on CLICK, in the browser, not here.
+ *
+ * These pages are pre-rendered by generateStaticParams — 24 static pages
+ * are the organic channel — and calling requireSession() here would read
+ * headers() and turn every one of them dynamic. So the page ships the same
+ * static shell to everyone and the button asks the server who you are when
+ * you press it. The source still never appears in this HTML.
  */
 export function SourcePanel({ theme }: { theme: Theme }) {
   if (!theme.sourceOpen) {
     return (
-      <section className="hairline-t section">
+      <section className="hairline-t section" id="source">
         <div className="shell">
           <div className="card relative overflow-hidden p-8 md:p-12">
             <div
@@ -36,14 +45,9 @@ export function SourcePanel({ theme }: { theme: Theme }) {
                 gets you the standalone HTML, CSS and JavaScript for it, to drop
                 into a project of your own with or without ChatBrace behind it.
               </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Button href="/pricing">See plans</Button>
-                <Button href="/chatbox-designs?source=open" variant="outline">
-                  Designs with open source
-                </Button>
-              </div>
+              <UnlockedSource slug={theme.slug} name={theme.name} />
               <p className="mt-5 text-[12.5px] text-dimmer">
-                Six designs ship their source to everyone, no account needed.
+                Seven designs ship their source to everyone, no account needed.
               </p>
             </div>
           </div>

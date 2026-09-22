@@ -14,6 +14,9 @@ const nextConfig: NextConfig = {
     // beforeFiles: these must win over the App Router, which would
     // otherwise 404 (or serve a superseded React page) first.
     return {
+      // /login and /signup are deliberately absent: they are React routes
+      // now. A rewrite here would win over the App Router and serve the
+      // old static form instead.
       beforeFiles: [
         { source: "/", destination: "/site/index.html" },
         { source: "/about", destination: "/site/about.html" },
@@ -29,11 +32,9 @@ const nextConfig: NextConfig = {
         { source: "/docs/analytics", destination: "/site/docs/analytics.html" },
         { source: "/docs/install", destination: "/site/docs/install.html" },
         { source: "/docs/knowledge", destination: "/site/docs/knowledge.html" },
-        { source: "/login", destination: "/site/login.html" },
         { source: "/product/analytics", destination: "/site/product/analytics.html" },
         { source: "/product/knowledge", destination: "/site/product/knowledge.html" },
         { source: "/product/widget", destination: "/site/product/widget.html" },
-        { source: "/signup", destination: "/site/signup.html" },
         { source: "/solutions/docs", destination: "/site/solutions/docs.html" },
         { source: "/solutions/ecommerce", destination: "/site/solutions/ecommerce.html" },
         { source: "/solutions/saas", destination: "/site/solutions/saas.html" },
