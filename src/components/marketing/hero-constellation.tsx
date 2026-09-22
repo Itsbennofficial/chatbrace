@@ -127,8 +127,13 @@ const items: Item[] = [
 export function HeroConstellation() {
   const ref = useRef<HTMLDivElement>(null);
 
-  // Scroll parallax only. No pointer tracking — measured the reference and
-  // it has none, and per-item mousemove handlers are the classic jank.
+  /**
+   * One rAF loop drives three things per item:
+   *   - pointer parallax, lerped so it glides rather than snapping
+   *   - scroll parallax by depth
+   *   - scroll exit: items drift outward from centre and fade
+   * All on transform/opacity only, so it stays on the compositor.
+   */
   useEffect(() => {
     const host = ref.current;
     if (!host) return;
@@ -136,21 +141,52 @@ export function HeroConstellation() {
     if (!window.matchMedia("(min-width: 1024px)").matches) return;
 
     const nodes = [...host.querySelectorAll<HTMLElement>("[data-depth]")];
+    const target = { x: 0, y: 0 };
+    const eased = { x: 0, y: 0 };
     let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        const y = window.scrollY;
-        for (const n of nodes) {
-          const d = Number(n.dataset.depth ?? 1);
-          n.style.transform = `translate3d(0, ${(-y * d * 0.08).toFixed(1)}px, 0)`;
-        }
-        raf = 0;
-      });
+    let running = true;
+
+    const onPointer = (e: PointerEvent) => {
+      // -1..1 from viewport centre. Read only; the write happens on tick.
+      target.x = (e.clientX / window.innerWidth - 0.5) * 2;
+      target.y = (e.clientY / window.innerHeight - 0.5) * 2;
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
+
+    const tick = () => {
+      if (!running) return;
+      // Lerp toward the pointer — this is what makes it feel smooth.
+      eased.x += (target.x - eased.x) * 0.06;
+      eased.y += (target.y - eased.y) * 0.06;
+
+      const y = window.scrollY;
+      const vh = window.innerHeight;
+      // 0 → 1 across the first screen.
+      const exit = Math.min(1, Math.max(0, y / (vh * 0.85)));
+      const ease = exit * exit;
+
+      for (const n of nodes) {
+        const d = Number(n.dataset.depth ?? 1);
+        const side = Number(n.dataset.side ?? 1);
+
+        const px = eased.x * d * 26;
+        const py = eased.y * d * 20;
+        const scrollY = -y * d * 0.06;
+        // Drift outward to its own side as the hero leaves.
+        const outX = side * ease * 340 * (0.6 + d * 0.3);
+        const outY = ease * -60 * d;
+
+        n.style.transform =
+          `translate3d(${(px + outX).toFixed(1)}px, ${(py + scrollY + outY).toFixed(1)}px, 0)`;
+        n.style.opacity = String(Math.max(0, 1 - ease * 1.35));
+      }
+      raf = requestAnimationFrame(tick);
+    };
+
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    raf = requestAnimationFrame(tick);
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      running = false;
+      window.removeEventListener("pointermove", onPointer);
       cancelAnimationFrame(raf);
     };
   }, []);
@@ -165,6 +201,7 @@ export function HeroConstellation() {
         <div
           key={i}
           data-depth={it.depth}
+          data-side={it.left !== undefined ? -1 : 1}
           className="absolute will-change-transform"
           style={{ top: it.top, left: it.left, right: it.right }}
         >
