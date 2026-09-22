@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Nav } from "@/components/marketing/nav";
-import { Footer } from "@/components/marketing/footer";
+import { SiteNav } from "@/components/chrome/site-nav";
+import { SiteFooter } from "@/components/chrome/site-footer";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { FeatureBlock, type Feature } from "@/components/marketing/feature-block";
 import { KnowledgeVisual, DesignsVisual, InsightsVisual } from "@/components/marketing/feature-visuals";
@@ -82,7 +82,7 @@ const features: Feature[] = [
 export default function ProductPage() {
   return (
     <>
-      <Nav />
+      <SiteNav />
       <main id="main">
         <section className="noise relative overflow-hidden pt-32 pb-12 md:pt-40">
           <div
@@ -111,7 +111,7 @@ export default function ProductPage() {
         ))}
         <CtaBand />
       </main>
-      <Footer />
+      <SiteFooter />
     </>
   );
 }

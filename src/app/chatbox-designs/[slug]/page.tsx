@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Nav } from "@/components/marketing/nav";
-import { Footer } from "@/components/marketing/footer";
+import { SiteNav } from "@/components/chrome/site-nav";
+import { SiteFooter } from "@/components/chrome/site-footer";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { ThemePreview } from "@/components/gallery/theme-preview";
 import { SourcePanel } from "@/components/gallery/source-panel";
@@ -79,7 +79,7 @@ export default async function ThemeDetail({
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <Nav />
+      <SiteNav />
       <main id="main">
         <section className="noise relative overflow-hidden pt-28 pb-16 md:pt-36">
           <div
@@ -225,7 +225,7 @@ export default async function ThemeDetail({
 
         <CtaBand />
       </main>
-      <Footer />
+      <SiteFooter />
     </>
   );
 }

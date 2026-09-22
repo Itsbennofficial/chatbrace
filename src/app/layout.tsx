@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { RevealProvider } from "@/components/motion/reveal-provider";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { site } from "@/lib/site";
+import { Sprite } from "@/components/chrome/sprite";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -45,7 +46,12 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
     >
+      <head>
+        <link rel="stylesheet" href="/site/assets/css/style.css" />
+        <link rel="stylesheet" href="/site/assets/css/pages.css" />
+      </head>
       <body>
+        <Sprite />
         <SmoothScroll />
         <RevealProvider />
         <a

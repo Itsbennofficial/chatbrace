@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Nav } from "@/components/marketing/nav";
-import { Footer } from "@/components/marketing/footer";
+import { SiteNav } from "@/components/chrome/site-nav";
+import { SiteFooter } from "@/components/chrome/site-footer";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { site } from "@/lib/site";
 
@@ -71,7 +71,7 @@ export default function DocsPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <Nav />
+      <SiteNav />
       <main id="main">
         <section className="noise relative overflow-hidden pt-32 pb-12 md:pt-40">
           <div
@@ -140,7 +140,7 @@ export default function DocsPage() {
 
         <CtaBand />
       </main>
-      <Footer />
+      <SiteFooter />
     </>
   );
 }

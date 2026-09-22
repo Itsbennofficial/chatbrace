@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Nav } from "@/components/marketing/nav";
-import { Footer } from "@/components/marketing/footer";
+import { SiteNav } from "@/components/chrome/site-nav";
+import { SiteFooter } from "@/components/chrome/site-footer";
 import { LEGAL_DOCS, legalBySlug } from "@/lib/legal";
 
 export function generateStaticParams() {
@@ -35,7 +35,7 @@ export default async function LegalPage({
 
   return (
     <>
-      <Nav />
+      <SiteNav />
       <main id="main">
         <section className="pt-32 pb-16 md:pt-40">
           <div className="shell max-w-3xl">
@@ -74,7 +74,7 @@ export default async function LegalPage({
           </div>
         </section>
       </main>
-      <Footer />
+      <SiteFooter />
     </>
   );
 }

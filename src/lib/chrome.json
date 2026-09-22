@@ -1,0 +1,61 @@
+{
+  "nav": [
+    { "label": "Products", "href": "/product", "items": [
+      { "href": "/product/knowledge", "icon": "mark",     "title": "Knowledge", "blurb": "Paste your docs and policies; answers come straight from them" },
+      { "href": "/chatbox-designs",   "icon": "arrow-ur", "title": "Designs",   "blurb": "Twenty-four chatbox designs, free on every plan" },
+      { "href": "/product/widget",    "icon": "plus",     "title": "Widget",    "blurb": "One script tag, 3.9kb gzipped, isolated in a shadow root" },
+      { "href": "/product/analytics", "icon": "arrow-r",  "title": "Insights",  "blurb": "Every unanswered question, ranked by how often it is asked" }
+    ]},
+    { "label": "Solutions", "href": "/solutions", "items": [
+      { "href": "/solutions/ecommerce", "icon": "arrow-r", "title": "Ecommerce",           "blurb": "Shipping, returns and sizing, answered before the ticket" },
+      { "href": "/solutions/saas",      "icon": "arrow-r", "title": "SaaS & apps",         "blurb": "Deflect the repeat questions your docs already answer" },
+      { "href": "/solutions/docs",      "icon": "arrow-r", "title": "Docs & help centres", "blurb": "A search box that answers instead of listing links" }
+    ]},
+    { "label": "Pricing", "href": "/pricing", "items": [] },
+    { "label": "Docs", "href": "/docs", "items": [
+      { "href": "/docs/install",   "icon": "arrow-r", "title": "Install",        "blurb": "One script tag, then lock it to your domains" },
+      { "href": "/docs/knowledge", "icon": "arrow-r", "title": "Knowledge",      "blurb": "What to paste, how much, and why the cap is a feature" },
+      { "href": "/docs/analytics", "icon": "arrow-r", "title": "Data & privacy", "blurb": "What is recorded, where it lives, how to delete it" }
+    ]},
+    { "label": "Resources", "href": "/blog", "items": [
+      { "href": "/blog",      "icon": "arrow-r", "title": "Blog",      "blurb": "Engineering notes and product decisions" },
+      { "href": "/changelog", "icon": "arrow-r", "title": "Changelog", "blurb": "What shipped, changed and got removed" },
+      { "href": "/customers", "icon": "arrow-r", "title": "Customers", "blurb": "Who is using it, and why that page is honest" },
+      { "href": "/status",    "icon": "arrow-r", "title": "Status",    "blurb": "Live uptime for every part of ChatBrace" }
+    ]}
+  ],
+  "footer": [
+    { "title": "Product", "links": [
+      { "href": "/product", "label": "Overview" },
+      { "href": "/product/knowledge", "label": "Knowledge" },
+      { "href": "/product/widget", "label": "Widget" },
+      { "href": "/product/analytics", "label": "Insights" },
+      { "href": "/pricing", "label": "Pricing" }
+    ]},
+    { "title": "Solutions", "links": [
+      { "href": "/solutions", "label": "All solutions" },
+      { "href": "/solutions/ecommerce", "label": "Ecommerce" },
+      { "href": "/solutions/saas", "label": "SaaS & apps" },
+      { "href": "/solutions/docs", "label": "Docs & help centres" },
+      { "href": "/chatbox-designs", "label": "Design gallery" }
+    ]},
+    { "title": "Resources", "links": [
+      { "href": "/docs", "label": "Documentation" },
+      { "href": "/docs/install", "label": "Install guide" },
+      { "href": "/blog", "label": "Blog" },
+      { "href": "/changelog", "label": "Changelog" },
+      { "href": "/status", "label": "Status" }
+    ]},
+    { "title": "Company", "links": [
+      { "href": "/about", "label": "About" },
+      { "href": "/customers", "label": "Customers" },
+      { "href": "/contact", "label": "Talk to us" },
+      { "href": "/legal/dpa", "label": "DPA" },
+      { "href": "/legal/licence", "label": "Design licence" }
+    ]}
+  ],
+  "legal": [
+    { "href": "/legal/privacy", "label": "Privacy policy" },
+    { "href": "/legal/terms", "label": "Terms & conditions" }
+  ]
+}

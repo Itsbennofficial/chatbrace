@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Nav } from "@/components/marketing/nav";
-import { Footer } from "@/components/marketing/footer";
+import { SiteNav } from "@/components/chrome/site-nav";
+import { SiteFooter } from "@/components/chrome/site-footer";
 import { ContactForm } from "@/components/marketing/contact-form";
 import { PLANS } from "@/lib/plans";
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
-      <Nav />
+      <SiteNav />
       <main id="main">
         <section className="noise relative overflow-hidden pt-32 pb-20 md:pt-40">
           <div
@@ -56,7 +56,7 @@ export default function ContactPage() {
           </div>
         </section>
       </main>
-      <Footer />
+      <SiteFooter />
     </>
   );
 }
