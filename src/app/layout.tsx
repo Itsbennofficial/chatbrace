@@ -1,6 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
 import { RevealProvider } from "@/components/motion/reveal-provider";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { site } from "@/lib/site";
@@ -45,7 +43,6 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${GeistMono.variable} ${GeistSans.variable}`}
       suppressHydrationWarning
     >
       <body>

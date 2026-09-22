@@ -11,10 +11,30 @@ const nextConfig: NextConfig = {
   // Everything else (gallery, pricing, docs, legal, API) stays on the
   // App Router, so there is still one deployable app.
   async rewrites() {
-    // beforeFiles: the rewrite must win over app/page.tsx, which is
-    // otherwise matched first and would serve the old React homepage.
+    // beforeFiles: these must win over the App Router, which would
+    // otherwise 404 (or serve the superseded React page) first.
     return {
-      beforeFiles: [{ source: "/", destination: "/site/index.html" }],
+      beforeFiles: [
+        { source: "/", destination: "/site/index.html" },
+        { source: "/about", destination: "/site/about.html" },
+        { source: "/blog/ai-disclosure", destination: "/site/blog/ai-disclosure.html" },
+        { source: "/blog/cold-cache", destination: "/site/blog/cold-cache.html" },
+        { source: "/blog/designs-free", destination: "/site/blog/designs-free.html" },
+        { source: "/blog/knowledge-cap", destination: "/site/blog/knowledge-cap.html" },
+        { source: "/blog/refusal-rate", destination: "/site/blog/refusal-rate.html" },
+        { source: "/blog/widget-budget", destination: "/site/blog/widget-budget.html" },
+        { source: "/blog", destination: "/site/blog.html" },
+        { source: "/changelog", destination: "/site/changelog.html" },
+        { source: "/docs/analytics", destination: "/site/docs/analytics.html" },
+        { source: "/docs/install", destination: "/site/docs/install.html" },
+        { source: "/docs/knowledge", destination: "/site/docs/knowledge.html" },
+        { source: "/login", destination: "/site/login.html" },
+        { source: "/product/analytics", destination: "/site/product/analytics.html" },
+        { source: "/product/knowledge", destination: "/site/product/knowledge.html" },
+        { source: "/product/widget", destination: "/site/product/widget.html" },
+        { source: "/signup", destination: "/site/signup.html" },
+        { source: "/status", destination: "/site/status.html" },
+      ],
       afterFiles: [],
       fallback: [],
     };
