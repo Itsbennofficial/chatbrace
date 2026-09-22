@@ -121,7 +121,7 @@ export default async function ThemeDetail({
               </div>
 
               <div className="lg:sticky lg:top-24 lg:self-start">
-                <ThemePreview theme={theme} />
+                <ThemePreview theme={theme} interactive />
                 <p className="mt-3 text-center text-[11.5px] text-dimmer">
                   Live preview · real tokens, not a screenshot
                 </p>
