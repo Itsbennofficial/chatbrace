@@ -291,6 +291,40 @@ button:hover .flip .flip__out {
 .dot:nth-child(2) { animation-delay: 0.16s; }
 .dot:nth-child(3) { animation-delay: 0.32s; }
 
+
+/* 6 — constellation entry: items settle into place, then breathe */
+@keyframes cbFloatIn {
+  from { opacity: 0; transform: translateY(26px) rotate(var(--rot,0deg)) scale(.94); }
+  to   { opacity: 1; transform: translateY(0)    rotate(var(--rot,0deg)) scale(1); }
+}
+@keyframes cbBreathe {
+  0%,100% { transform: translateY(0)     rotate(var(--rot,0deg)); }
+  50%     { transform: translateY(-9px)  rotate(var(--rot,0deg)); }
+}
+.cb-float {
+  opacity: 0;
+  animation:
+    cbFloatIn .9s var(--ease-out-expo) both,
+    cbBreathe 7s ease-in-out infinite;
+  animation-delay: inherit, calc(1s + var(--i, 0) * 0.4s);
+}
+
+/* 7 — scroll-scrubbed word split. --p is written by JS, 0 → 1. */
+.split-word { display: inline-block; will-change: transform, opacity; }
+
+/* 8 — diagonal cascade list */
+.cascade-item {
+  opacity: .28;
+  transition: opacity .45s var(--ease-out-quart), color .45s var(--ease-out-quart);
+}
+.cascade-item.is-lit { opacity: 1; color: var(--color-signal); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-float { opacity: 1; animation: none; transform: rotate(var(--rot,0deg)); }
+  .split-word { transform: none !important; opacity: 1 !important; }
+  .cascade-item { opacity: 1; }
+}
+
 /* ============================================================
    Tier C — reduced motion is an off switch, not a softening.
    An infinite marquee is a vestibular trigger: it stops.

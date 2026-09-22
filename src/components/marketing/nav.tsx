@@ -16,10 +16,16 @@ const links = [
 
 export function Nav() {
   const [lifted, setLifted] = useState(false);
+  const [condensed, setCondensed] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setLifted(window.scrollY > 12);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setLifted(y > 12);
+      // Past the first screen the links fold away, leaving logo + CTA.
+      setCondensed(y > window.innerHeight * 0.75);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -43,7 +49,7 @@ export function Nav() {
       )}
       style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
     >
-      <nav className="shell flex h-16 items-center justify-between gap-6">
+      <nav className={cn("shell flex items-center justify-between gap-6 transition-[height] duration-300 ease-[var(--ease-out-quart)]", condensed ? "h-14" : "h-16")}>
         <Link
           href="/"
           className="shrink-0 transition-opacity duration-200 hover:opacity-80"
@@ -52,7 +58,7 @@ export function Nav() {
           <Logo />
         </Link>
 
-        <ul className="hidden items-center gap-8 md:flex">
+        <ul className={cn("hidden items-center overflow-hidden md:flex transition-[max-width,opacity,gap] duration-400 ease-[var(--ease-out-expo)]", condensed ? "max-w-0 gap-0 opacity-0" : "max-w-xl gap-8 opacity-100")}>
           {links.map((l) => (
             <li key={l.href}>
               <Link

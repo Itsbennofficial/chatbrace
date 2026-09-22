@@ -2,6 +2,13 @@ import Link from "next/link";
 import { Logo } from "./logo";
 import { FlipText } from "@/components/ui/flip-text";
 
+
+const SOCIAL = [
+  { label: "X", href: "https://x.com", d: "M2 2l8 8.5L2.5 18h2l6.3-6.6L16 18h6l-8.4-9L21.5 2h-2l-6.6 6.9L8 2H2zm3 1.5h2.2l11.8 13h-2.2z" },
+  { label: "LinkedIn", href: "https://linkedin.com", d: "M4.5 3a1.6 1.6 0 110 3.2 1.6 1.6 0 010-3.2zM3.2 8h2.6v12H3.2zM9 8h2.5v1.7h.05c.35-.66 1.2-1.36 2.47-1.36 2.64 0 3.13 1.74 3.13 4V20h-2.6v-5.2c0-1.24-.02-2.84-1.73-2.84-1.73 0-2 1.35-2 2.75V20H9z" },
+  { label: "GitHub", href: "https://github.com", d: "M12 2a10 10 0 00-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 015 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0012 2z" },
+];
+
 const columns = [
   {
     title: "Product",
@@ -82,13 +89,31 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="hairline-t mt-16 flex flex-col gap-4 pt-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[12.5px] text-dimmer">
-            © {new Date().getFullYear()} ChatBrace. All rights reserved.
-          </p>
-          <p className="text-[12.5px] text-dimmer">
-            Built for the open web · EU-hosted
-          </p>
+        <div className="hairline-t mt-16 flex flex-col gap-6 pt-8 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            {SOCIAL.map((s) => (
+              <a
+                key={s.label}
+                href={s.href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={s.label}
+                className="grid size-9 place-items-center rounded-full border border-hairline text-dim transition-all duration-200 hover:border-signal/50 hover:text-signal"
+              >
+                <svg viewBox="0 0 24 24" className="size-[15px]" fill="currentColor" aria-hidden="true">
+                  <path d={s.d} />
+                </svg>
+              </a>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link href="/legal/privacy" className="text-[12.5px] text-dimmer transition-colors hover:text-dim">Privacy</Link>
+            <Link href="/legal/terms" className="text-[12.5px] text-dimmer transition-colors hover:text-dim">Terms</Link>
+            <Link href="/legal/dpa" className="text-[12.5px] text-dimmer transition-colors hover:text-dim">DPA</Link>
+            <p className="text-[12.5px] text-dimmer">
+              © {new Date().getFullYear()} ChatBrace · EU-hosted
+            </p>
+          </div>
         </div>
       </div>
     </footer>

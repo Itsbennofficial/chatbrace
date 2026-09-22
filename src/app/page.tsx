@@ -11,6 +11,12 @@ import {
   InsightsVisual,
 } from "@/components/marketing/feature-visuals";
 import { Faq } from "@/components/marketing/faq";
+import { PinnedStatement } from "@/components/marketing/pinned-statement";
+import { UseCaseCascade } from "@/components/marketing/use-case-cascade";
+import { BentoGrid } from "@/components/marketing/bento-grid";
+import { DesignCarousel } from "@/components/marketing/design-carousel";
+import { ShowcasePanel } from "@/components/marketing/showcase-panel";
+import { ChangelogGrid } from "@/components/marketing/changelog-grid";
 import { faqData } from "@/lib/faq";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { site } from "@/lib/site";
@@ -115,9 +121,18 @@ export default function HomePage() {
         <Hero />
         <PlatformMarquee />
         <Stats />
-        {features.map((f, i) => (
+        <PinnedStatement />
+        {features.slice(0, 1).map((f, i) => (
           <FeatureBlock key={f.title} f={f} index={i} />
         ))}
+        <BentoGrid />
+        <DesignCarousel />
+        {features.slice(1).map((f, i) => (
+          <FeatureBlock key={f.title} f={f} index={i + 1} />
+        ))}
+        <UseCaseCascade />
+        <ShowcasePanel />
+        <ChangelogGrid />
         <Faq />
         <CtaBand />
       </main>
