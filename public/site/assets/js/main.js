@@ -288,48 +288,53 @@
   });
 
   /* ---------- book-a-demo modal ---------- */
+  // Only the homepage has the modal. This script runs on every static page,
+  // and without the guard it threw a TypeError on all the others — harmless
+  // today only because nothing important came after it.
   const modal = $('#demo-modal');
-  const form = $('form', modal);
-  const note = $('.form-note', form);
-  $$('[data-demo]').forEach(a => a.addEventListener('click', e => {
-    e.preventDefault();
-    if (menu.classList.contains('is-open')) setMenu(false);
-    note.textContent = ''; note.className = 'form-note';
-    modal.showModal();
-  }));
-  $('[data-close]', modal).addEventListener('click', () => modal.close());
-  modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const data = Object.fromEntries(new FormData(form));
-    if (!data.name.trim() || !/^\S+@\S+\.\S+$/.test(data.email)) {
-      note.className = 'form-note err';
-      note.textContent = 'Please add your name and a valid work email.';
-      return;
-    }
-    const endpoint = form.dataset.endpoint;
-    if (!endpoint) {
-      const body = `Name: ${data.name}\nEmail: ${data.email}\nCompany/event: ${data.organization}\nEvent type: ${data.type}`;
-      location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent('Demo request')}&body=${encodeURIComponent(body)}`;
-      note.className = 'form-note';
-      note.textContent = `Your email app should open with the request filled in. If it doesn't, write to ${form.dataset.mailto}.`;
-      return;
-    }
-    const btn = $('button[type=submit]', form);
-    btn.disabled = true;
-    try {
-      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
-      if (!res.ok) throw new Error(res.status);
-      note.className = 'form-note ok';
-      note.textContent = "Thanks, we'll be in touch within one working day.";
-      form.reset();
-    } catch {
-      note.className = 'form-note err';
-      note.textContent = `That didn't go through. Please try again or email ${form.dataset.mailto}.`;
-    } finally {
-      btn.disabled = false;
-    }
-  });
+  if (modal) {
+    const form = $('form', modal);
+    const note = $('.form-note', form);
+    $$('[data-demo]').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      if (menu.classList.contains('is-open')) setMenu(false);
+      note.textContent = ''; note.className = 'form-note';
+      modal.showModal();
+    }));
+    $('[data-close]', modal).addEventListener('click', () => modal.close());
+    modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form));
+      if (!data.name.trim() || !/^\S+@\S+\.\S+$/.test(data.email)) {
+        note.className = 'form-note err';
+        note.textContent = 'Please add your name and a valid work email.';
+        return;
+      }
+      const endpoint = form.dataset.endpoint;
+      if (!endpoint) {
+        const body = `Name: ${data.name}\nEmail: ${data.email}\nCompany/event: ${data.organization}\nEvent type: ${data.type}`;
+        location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent('Demo request')}&body=${encodeURIComponent(body)}`;
+        note.className = 'form-note';
+        note.textContent = `Your email app should open with the request filled in. If it doesn't, write to ${form.dataset.mailto}.`;
+        return;
+      }
+      const btn = $('button[type=submit]', form);
+      btn.disabled = true;
+      try {
+        const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+        if (!res.ok) throw new Error(res.status);
+        note.className = 'form-note ok';
+        note.textContent = "Thanks, we'll be in touch within one working day.";
+        form.reset();
+      } catch {
+        note.className = 'form-note err';
+        note.textContent = `That didn't go through. Please try again or email ${form.dataset.mailto}.`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
 
   $$('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
 })();
