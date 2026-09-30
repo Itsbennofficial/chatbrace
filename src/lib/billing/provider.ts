@@ -29,6 +29,14 @@ export type ChargeResult = {
   metadata: Record<string, unknown>;
 };
 
+/**
+ * An opened checkout. The browser completes it in Paystack's inline popup
+ * with `accessCode` (amount and currency were fixed here, server-side, and
+ * can't be changed from the page), or on the hosted page at `authorizationUrl`
+ * if the popup script can't load.
+ */
+export type CheckoutStart = { authorizationUrl: string; accessCode: string; reference: string };
+
 export interface BillingProvider {
   readonly id: "paystack";
   /** False when no secret key is configured. Checkout then refuses honestly. */
@@ -40,7 +48,7 @@ export interface BillingProvider {
     reference: string;
     callbackUrl: string;
     metadata: Record<string, unknown>;
-  }): Promise<{ authorizationUrl: string }>;
+  }): Promise<CheckoutStart>;
   /** Ask the provider what actually happened. The only source of truth. */
   verify(reference: string): Promise<ChargeResult>;
   chargeSavedCard(input: {

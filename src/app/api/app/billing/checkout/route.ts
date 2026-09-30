@@ -23,7 +23,7 @@ export const POST = appRoute(async ({ session, req }) => {
   if (!limit.ok) return Response.json({ error: "Too many attempts. Try again in a few minutes." }, { status: 429 });
 
   try {
-    const url = "renew" in parsed.data
+    const checkout = "renew" in parsed.data
       ? await startRenewalCheckout(session.accountId, session.email)
       : await startCheckout({
           accountId: session.accountId,
@@ -31,7 +31,11 @@ export const POST = appRoute(async ({ session, req }) => {
           tier: parsed.data.tier,
           interval: parsed.data.interval,
         });
-    return Response.json({ url });
+    return Response.json({
+      url: checkout.authorizationUrl,
+      accessCode: checkout.accessCode,
+      reference: checkout.reference,
+    });
   } catch (err) {
     if (err instanceof BillingError) {
       return Response.json({ error: err.message }, { status: err.retryable ? 503 : 400 });

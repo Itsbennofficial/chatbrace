@@ -5,7 +5,7 @@ import { PLANS, OVERAGE_PER_1K_CENTS, type Tier } from "@/lib/plans";
 import { addMonths } from "@/lib/provision";
 import { site } from "@/lib/site";
 import { getBilling } from "./paystack";
-import { BillingError, type ChargeResult, type SavedCard } from "./provider";
+import { BillingError, type ChargeResult, type CheckoutStart, type SavedCard } from "./provider";
 
 export const CURRENCY = (process.env.BILLING_CURRENCY || "USD").toUpperCase();
 /** Renewal is attempted this many days before the period ends. */
@@ -62,15 +62,15 @@ const cardColumns = (card: SavedCard | null) =>
 
 /**
  * First purchase, or restarting a lapsed plan. Writes the pending payment row
- * BEFORE redirecting, so whichever of the callback or the webhook arrives
- * first has something to settle against.
+ * BEFORE the customer sees checkout, so whichever of the callback or the
+ * webhook arrives first has something to settle against.
  */
 export async function startCheckout(opts: {
   accountId: string;
   email: string;
   tier: Tier;
   interval: Interval;
-}): Promise<string> {
+}): Promise<CheckoutStart> {
   const billing = getBilling();
   if (!billing.configured) throw new BillingError("Payments aren't switched on yet.", false);
 
@@ -109,10 +109,10 @@ export async function startCheckout(opts: {
 /** If the provider refuses to open a checkout, close the row we just wrote. */
 async function initializeOrFail(
   paymentId: string,
-  open: () => Promise<{ authorizationUrl: string }>
-): Promise<string> {
+  open: () => Promise<CheckoutStart>
+): Promise<CheckoutStart> {
   try {
-    return (await open()).authorizationUrl;
+    return await open();
   } catch (err) {
     await db.update(payments).set({
       status: "failed",
@@ -288,7 +288,7 @@ export async function settle(reference: string, known?: ChargeResult): Promise<S
  * Its reference prefix is `cb-rp-`, distinct from the job's `cb-rn-`, so an
  * abandoned manual checkout never blocks the automatic retries.
  */
-export async function startRenewalCheckout(accountId: string, email: string): Promise<string> {
+export async function startRenewalCheckout(accountId: string, email: string): Promise<CheckoutStart> {
   const billing = getBilling();
   if (!billing.configured) throw new BillingError("Payments aren't switched on yet.", false);
 

@@ -48,6 +48,7 @@ export async function startPaystackStub({ port = 4320, secret = "sk_test_stub" }
         });
         return send(res, 200, { status: true, message: "ok", data: {
           authorization_url: `http://localhost:${port}/checkout/${json.reference}`,
+          access_code: `ac_stub_${json.reference}`,
           reference: json.reference,
         } });
       }

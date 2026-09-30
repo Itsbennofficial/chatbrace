@@ -55,7 +55,7 @@ const paymentsFor = async (accountId) =>
 
 /** Checkout + "customer pays on the hosted page" + settle, as the callback does. */
 async function buyPlan(acct, tier = "starter", interval = "monthly") {
-  const url = await svc.startCheckout({ accountId: acct.accountId, email: acct.email, tier, interval });
+  const url = (await svc.startCheckout({ accountId: acct.accountId, email: acct.email, tier, interval })).authorizationUrl;
   const reference = new URL(url).pathname.split("/").pop();
   await fetch(`${url}?outcome=success`, { redirect: "manual" });
   const outcome = await svc.settle(reference);
@@ -94,7 +94,7 @@ describe("checkout", () => {
 
   test("settle is exactly-once when the callback and webhook race", async () => {
     const acct = await freshAccount("race");
-    const url = await svc.startCheckout({ accountId: acct.accountId, email: acct.email, tier: "growth", interval: "monthly" });
+    const url = (await svc.startCheckout({ accountId: acct.accountId, email: acct.email, tier: "growth", interval: "monthly" })).authorizationUrl;
     const reference = new URL(url).pathname.split("/").pop();
     await fetch(`${url}?outcome=success`, { redirect: "manual" });
 
@@ -105,7 +105,7 @@ describe("checkout", () => {
 
   test("a payment whose amount does not match is refused", async () => {
     const acct = await freshAccount("tamper");
-    const url = await svc.startCheckout({ accountId: acct.accountId, email: acct.email, tier: "pro", interval: "monthly" });
+    const url = (await svc.startCheckout({ accountId: acct.accountId, email: acct.email, tier: "pro", interval: "monthly" })).authorizationUrl;
     const reference = new URL(url).pathname.split("/").pop();
     await fetch(`${url}?outcome=success`, { redirect: "manual" });
     stub.tamper(reference, { amount: 100 }); // $1 paid for a $79 plan
@@ -116,10 +116,24 @@ describe("checkout", () => {
 
   test("an abandoned checkout changes nothing", async () => {
     const acct = await freshAccount("abandon");
-    const url = await svc.startCheckout({ accountId: acct.accountId, email: acct.email, tier: "starter", interval: "monthly" });
+    const url = (await svc.startCheckout({ accountId: acct.accountId, email: acct.email, tier: "starter", interval: "monthly" })).authorizationUrl;
     const reference = new URL(url).pathname.split("/").pop();
     assert.equal(await svc.settle(reference), "failed");
     assert.equal((await sub(acct.accountId)).tier, "trial");
+  });
+
+  test("checkout hands the browser what the inline popup needs", async () => {
+    const acct = await freshAccount("popup");
+    const c = await svc.startCheckout({ accountId: acct.accountId, email: acct.email, tier: "growth", interval: "monthly" });
+    // The popup resumes the transaction the server opened — amount fixed here.
+    assert.equal(c.accessCode, `ac_stub_${c.reference}`);
+    // onSuccess sends the browser to the callback, which only accepts our formats.
+    assert.match(c.reference, /^cb-[a-z]{2}-[0-9a-f-]{36}(-\d{8}-\d+)?$/);
+    const [row] = await db.select().from(s.payments).where(eq(s.payments.reference, c.reference));
+    assert.equal(row.status, "pending");
+    assert.equal(row.amountCents, svc.priceCents("growth", "monthly"));
+    // The hosted page stays available as the fallback.
+    assert.ok(c.authorizationUrl.endsWith(`/checkout/${c.reference}`));
   });
 
   test("an active paid plan can't be bought twice", async () => {

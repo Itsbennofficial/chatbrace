@@ -36,7 +36,7 @@ async function paidCheckout(label) {
   const [user] = await db.insert(s.users).values({ email: addr, name: label, emailVerified: true }).returning();
   const accountId = await provision.provisionAccount({ userId: user.id, email: addr });
   created.push(accountId);
-  const url = await svc.startCheckout({ accountId, email: addr, tier: "growth", interval: "monthly" });
+  const url = (await svc.startCheckout({ accountId, email: addr, tier: "growth", interval: "monthly" })).authorizationUrl;
   const reference = new URL(url).pathname.split("/").pop();
   await fetch(`${url}?outcome=success`, { redirect: "manual" });
   return { accountId, reference };

@@ -137,7 +137,7 @@ export class PaystackProvider implements BillingProvider {
   }
 
   async startCheckout(input: Parameters<BillingProvider["startCheckout"]>[0]) {
-    const data = await this.#call<{ authorization_url: string }>("POST", "/transaction/initialize", {
+    const data = await this.#call<{ authorization_url: string; access_code: string; reference: string }>("POST", "/transaction/initialize", {
       email: input.email,
       // Subunit (cents), sent as a string as the API documents.
       amount: String(input.amountCents),
@@ -149,7 +149,7 @@ export class PaystackProvider implements BillingProvider {
       channels: ["card"],
       metadata: JSON.stringify(input.metadata),
     });
-    return { authorizationUrl: data.authorization_url };
+    return { authorizationUrl: data.authorization_url, accessCode: data.access_code, reference: input.reference };
   }
 
   async verify(reference: string): Promise<ChargeResult> {

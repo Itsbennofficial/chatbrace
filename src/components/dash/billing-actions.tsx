@@ -10,6 +10,57 @@ type PlanOption = { tier: Tier; name: string; monthly: number; yearly: number; q
 const money = (cents: number) =>
   cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`;
 
+type Checkout = { url: string; accessCode: string; reference: string };
+type PaystackPopup = {
+  resumeTransaction(accessCode: string, callbacks: {
+    onSuccess?: () => void;
+    onCancel?: () => void;
+    onError?: (error: unknown) => void;
+  }): void;
+};
+declare global {
+  interface Window { PaystackPop?: new () => PaystackPopup }
+}
+
+const PAYSTACK_INLINE = "https://js.paystack.co/v2/inline.js";
+
+/** Paystack's popup script, loaded on the first click only. Null if it can't load. */
+function loadPaystack(): Promise<(new () => PaystackPopup) | null> {
+  if (window.PaystackPop) return Promise.resolve(window.PaystackPop);
+  return new Promise((resolve) => {
+    const el = document.createElement("script");
+    el.src = PAYSTACK_INLINE;
+    el.async = true;
+    const timer = setTimeout(() => resolve(null), 10_000);
+    el.onload = () => { clearTimeout(timer); resolve(window.PaystackPop ?? null); };
+    el.onerror = () => { clearTimeout(timer); resolve(null); };
+    document.head.appendChild(el);
+  });
+}
+
+/**
+ * Card entry happens in Paystack's own popup, over this page — we never see
+ * or touch card details. The server already opened the transaction, so the
+ * amount can't be changed from the browser. Success goes through the same
+ * server-side verify as the hosted page's redirect (the webhook settles it
+ * too, whichever lands first). If the popup script is blocked or slow, the
+ * hosted page is the fallback, so checkout never simply fails.
+ */
+async function openCheckout(c: Checkout, onClosed: (msg: string | null) => void) {
+  const Popup = await loadPaystack();
+  if (!Popup || !c.accessCode) {
+    window.location.href = c.url;
+    return;
+  }
+  new Popup().resumeTransaction(c.accessCode, {
+    onSuccess: () => {
+      window.location.href = `/api/billing/callback?reference=${encodeURIComponent(c.reference)}`;
+    },
+    onCancel: () => onClosed(null),
+    onError: () => onClosed("Checkout couldn't open. Please try again."),
+  });
+}
+
 async function post(url: string, body: unknown) {
   const res = await fetch(url, {
     method: "POST",
@@ -43,8 +94,7 @@ export function PlanPicker({
     if (mode === "buy") {
       const { ok, data } = await post("/api/app/billing/checkout", { tier, interval });
       if (ok && data.url) {
-        // Paystack's hosted page. We never see or touch card details.
-        window.location.href = data.url;
+        await openCheckout(data, (m) => { setMsg(m); setBusy(false); });
         return;
       }
       setMsg(data.error ?? "Couldn't start checkout.");
@@ -161,7 +211,10 @@ export function PayNow() {
         onClick={async () => {
           setBusy(true);
           const { ok, data } = await post("/api/app/billing/checkout", { renew: true });
-          if (ok && data.url) { window.location.href = data.url; return; }
+          if (ok && data.url) {
+            await openCheckout(data, (m) => { setMsg(m); setBusy(false); });
+            return;
+          }
           setMsg(data.error ?? "Couldn't start checkout.");
           setBusy(false);
         }}
