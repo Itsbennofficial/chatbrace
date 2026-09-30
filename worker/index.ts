@@ -9,6 +9,7 @@
 import { runBillingJobs, runRetentionJob } from "@/lib/jobs";
 import { withJobLock } from "@/lib/jobs/lock";
 import { sendDue, recoverStuck, closeTransport } from "@/lib/mail/sender";
+import { deliverDue } from "@/lib/mail/webhooks";
 import { sql } from "@/db";
 import { closeRedis } from "@/lib/ratelimit";
 
@@ -25,10 +26,12 @@ const jobs: Job[] = [
   // It never exceeds the warm-up ceiling, which is 0 until warm-up starts.
   { name: "mail-send", everyMs: 5_000, run: () => withJobLock("chatbrace:mail-send", () => sendDue()), last: 0 },
   { name: "mail-recover", everyMs: 5 * MINUTE, run: () => withJobLock("chatbrace:mail-recover", () => recoverStuck()), last: 0 },
+  // Customer webhooks (events and inbound). SSRF-guarded, signed, retried.
+  { name: "mail-webhooks", everyMs: 5_000, run: () => deliverDue(), last: 0 },
 ];
 
 /** Jobs that run every few seconds would flood the journal; log them only when they did something. */
-const quiet = new Set(["mail-send"]);
+const quiet = new Set(["mail-send", "mail-webhooks"]);
 const idle = (r: unknown) =>
   r === "locked" || (typeof r === "object" && r !== null && (r as { claimed?: number }).claimed === 0);
 

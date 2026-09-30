@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "mail_events_once_idx" ON "mail_events" USING btree ("message_id","type",coalesce("recipient", '')) WHERE type in ('sent','delivered','delivery_delayed','bounced','complained','failed','suppressed','unsubscribed');

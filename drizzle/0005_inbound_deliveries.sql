@@ -1,0 +1,3 @@
+ALTER TABLE "mail_webhook_deliveries" ALTER COLUMN "webhook_id" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "mail_webhook_deliveries" ADD COLUMN "inbound_route_id" uuid;--> statement-breakpoint
+ALTER TABLE "mail_webhook_deliveries" ADD CONSTRAINT "mail_webhook_deliveries_inbound_route_id_mail_inbound_routes_id_fk" FOREIGN KEY ("inbound_route_id") REFERENCES "public"."mail_inbound_routes"("id") ON DELETE cascade ON UPDATE no action;

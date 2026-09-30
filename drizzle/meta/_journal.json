@@ -29,6 +29,20 @@
       "when": 1790779615710,
       "tag": "0003_mail_verified_domain",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1790780837014,
+      "tag": "0004_mail_event_once",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1790780913739,
+      "tag": "0005_inbound_deliveries",
+      "breakpoints": true
     }
   ]
 }

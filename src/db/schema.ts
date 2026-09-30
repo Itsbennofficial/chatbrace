@@ -417,6 +417,13 @@ export const mailEvents = pgTable("mail_events", {
 }, (t) => [
   index("mail_events_message_idx").on(t.messageId, t.createdAt),
   index("mail_events_account_idx").on(t.accountId, t.createdAt),
+  // Outcomes happen once per recipient. A bounce reported by the log AND by
+  // the bounce message it generates must not fire the customer's webhook
+  // twice — so the database refuses the second one. Opens and clicks repeat
+  // legitimately and are not covered.
+  uniqueIndex("mail_events_once_idx")
+    .on(t.messageId, t.type, sql`coalesce(${t.recipient}, '')`)
+    .where(sql`type in ('sent','delivered','delivery_delayed','bounced','complained','failed','suppressed','unsubscribed')`),
 ]);
 
 /** Per account: one customer's bounce never silences another customer's mail. */
@@ -441,7 +448,10 @@ export const mailWebhooks = pgTable("mail_webhooks", {
 
 export const mailWebhookDeliveries = pgTable("mail_webhook_deliveries", {
   id: uuid("id").primaryKey().defaultRandom(),
-  webhookId: uuid("webhook_id").references(() => mailWebhooks.id, { onDelete: "cascade" }).notNull(),
+  // Exactly one of these: an event webhook, or an inbound route. One queue,
+  // so both get the same signing, retries and SSRF guard.
+  webhookId: uuid("webhook_id").references(() => mailWebhooks.id, { onDelete: "cascade" }),
+  inboundRouteId: uuid("inbound_route_id").references(() => mailInboundRoutes.id, { onDelete: "cascade" }),
   accountId: uuid("account_id").references(() => accounts.id, { onDelete: "cascade" }).notNull(),
   // The exact JSON sent — so every retry is byte-identical and verifiable.
   payload: text("payload").notNull(),

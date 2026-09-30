@@ -58,7 +58,10 @@ export async function recordEvent(e: {
     recipient,
     data: e.data ?? {},
     createdAt: now,
-  }).returning();
+  }).onConflictDoNothing().returning();
+  // Already recorded (mail_events_once_idx): the first one did the status,
+  // suppression and webhooks. Doing them again would double-notify.
+  if (!event) return null;
 
   const next = STATUS_FOR[e.type];
   if (next) {
