@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { requireSession, AuthError } from "@/lib/session";
 import { DashNav } from "@/components/dash/dash-nav";
+import { isAdminEmail } from "@/lib/admin";
 
 /**
  * The gate for every dashboard page.
@@ -25,7 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {/* eslint-disable-next-line @next/next/no-css-tags */}
       <link rel="stylesheet" href="/site/assets/css/app.css" />
       <div className="dash">
-        <DashNav email={session.email} />
+        <DashNav email={session.email} isAdmin={isAdminEmail(session.email)} />
         <div className="dash__body">
           <div className="dash__wrap">{children}</div>
         </div>

@@ -184,6 +184,55 @@ export const LEGAL_DOCS: LegalDoc[] = [
       },
     ],
   },
+  {
+    slug: "sub-processors",
+    title: "Sub-processors",
+    summary:
+      "Every company that processes data on our behalf, what it handles and where it is. We tell account holders before this list changes.",
+    updated: "30 September 2026",
+    sections: [
+      {
+        heading: "Answering questions",
+        paragraphs: [
+          "Two companies see your knowledge text and your visitors' messages, because answering a question requires both.",
+          "Every request we send is restricted to providers that do not store inputs or train on them. If no provider meets that condition for a model, we do not use that model.",
+        ],
+        bullets: [
+          "OpenRouter — United States. Routes each request to the company that runs the model.",
+          "Alibaba Cloud — headquartered in Singapore, with data centres in Singapore and China. Runs Qwen 3.7 Flash, the model chatbots use by default.",
+        ],
+      },
+      {
+        heading: "Running the service",
+        paragraphs: [
+          "Our servers, database and backups. Everything we store lives here, in the European Union.",
+          "Email — sign-in links, receipts, quota warnings — is sent from our own mail servers on the same infrastructure. No email company processes it.",
+        ],
+        bullets: [
+          "Contabo GmbH — Germany. Servers, database and backups.",
+        ],
+      },
+      {
+        heading: "Payments",
+        paragraphs: [
+          "Card payments for your subscription. You enter card details on Paystack's own page; they never reach our servers. Paystack sees no visitor data.",
+        ],
+        bullets: ["Paystack — processes subscription payments for account holders."],
+      },
+      {
+        heading: "If you choose to",
+        paragraphs: [
+          "Signing in with Google is optional. If you use it, Google handles that sign-in under its own terms and receives nothing about your visitors.",
+        ],
+      },
+      {
+        heading: "Changes",
+        paragraphs: [
+          "Before we add or replace a sub-processor — including changing the default model, which changes who runs it — we notify account holders by email and update this page. Under the Data Processing Agreement you may object.",
+        ],
+      },
+    ],
+  },
 ];
 
 export const legalBySlug = (slug: string) =>

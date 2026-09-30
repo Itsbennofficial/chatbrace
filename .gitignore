@@ -19,6 +19,8 @@
 
 # production
 /build
+# worker + migrate bundles, rebuilt on every deploy
+/dist/
 
 # misc
 .DS_Store

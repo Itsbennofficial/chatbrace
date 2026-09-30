@@ -64,6 +64,18 @@ export class OpenRouterProvider implements ModelProvider {
       temperature: req.temperature ?? 0.2,
       stream,
       usage: { include: true },
+      // The privacy policy promises: "We do not permit providers to train
+      // models on your data." OpenRouter's default is "allow" — providers that
+      // may store inputs and train on them. "deny" is what makes the promise
+      // true. It is deliberately not configurable.
+      //
+      // If a model has no qualifying host, OpenRouter refuses the request and
+      // the chat route falls back gracefully (quota refunded). The fix then is
+      // a different default model, never loosening this line.
+      //
+      // Not `zdr: true`: that is a hard restriction, and the policy only
+      // commits to zero-retention endpoints "where a provider offers" one.
+      provider: { data_collection: "deny" },
     };
   }
 

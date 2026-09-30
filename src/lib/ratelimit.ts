@@ -23,6 +23,21 @@ function client(): Redis | null {
   return redis;
 }
 
+/** true = reachable, false = configured but down, null = not configured (in-memory mode). */
+export async function pingRedis(): Promise<boolean | null> {
+  if (!process.env.REDIS_URL) return null;
+  const r = client();
+  if (!r) return false;
+  try {
+    return (await Promise.race([
+      r.ping(),
+      new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 1500)),
+    ])) === "PONG";
+  } catch {
+    return false;
+  }
+}
+
 /** For graceful shutdown (the worker) and for tests, which otherwise hang on the open socket. */
 export async function closeRedis() {
   if (redis) {

@@ -86,6 +86,16 @@ describe("conversation history sent to the model", () => {
   });
 });
 
+describe("what every model request promises", () => {
+  test("providers that train on inputs are excluded, as the privacy policy says", async () => {
+    const { ctx } = await setup("privacy");
+    await respond.respond(ctx, "hello");
+    const body = stub.calls.at(-1);
+    assert.equal(body.provider?.data_collection, "deny",
+      "without this OpenRouter defaults to providers that may train on customer data");
+  });
+});
+
 describe("unanswered questions", () => {
   test("a question answered with the fallback is listed; an answered one is not", async () => {
     const { accountId, conversation } = await setup("unans");

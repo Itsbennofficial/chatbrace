@@ -46,6 +46,30 @@ const nextConfig: NextConfig = {
     };
   },
   reactStrictMode: true,
+
+  /**
+   * Safe on every route. A full script CSP is deliberately NOT here: the
+   * static template runs inline scripts and a wrong policy fails silently in
+   * the visitor's browser. frame-ancestors covers the clickjacking half now.
+   * None of this touches the embed — widget.js is loaded as a <script> on
+   * customers' pages, which framing rules do not govern.
+   */
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
+          // Browsers ignore this over plain http, so localhost is unaffected.
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

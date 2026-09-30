@@ -40,6 +40,11 @@ export function nextAttemptAt(now: Date, periodEnd: Date): Date {
 type RenewResult = "renewed" | "failed" | "pending" | "noCard";
 
 export async function runRenewals(now = new Date()) {
+  // No provider, no attempt. Without this guard a missing key would record
+  // every renewal as a declined payment and email customers that their card
+  // failed — when nothing was ever tried.
+  if (!getBilling().configured) return { skipped: "payments not configured" };
+
   const due = await db.select().from(subscriptions).where(and(
     eq(subscriptions.provider, "paystack"),       // never 'manual' — Enterprise is invoiced by hand
     eq(subscriptions.status, "active"),
@@ -276,6 +281,8 @@ export async function runRollover(now = new Date()) {
  * raise a follow-up flag every day forever.
  */
 export async function runOverage(now = new Date()) {
+  if (!getBilling().configured) return { skipped: "payments not configured" };
+
   const rows = await db.select({ p: quotaPeriods, s: subscriptions })
     .from(quotaPeriods)
     .innerJoin(subscriptions, eq(subscriptions.accountId, quotaPeriods.accountId))

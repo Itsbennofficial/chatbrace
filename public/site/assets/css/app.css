@@ -183,3 +183,4 @@
 .d-log__t { margin-top: .3rem; padding: .6rem .85rem; border-radius: var(--r-sm); font-size: var(--fs-small); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; display: inline-block; }
 .d-log__m--u .d-log__t { background: var(--accent-deep); color: var(--accent-soft); }
 .d-log__m--b .d-log__t { background: var(--surface-raised); }
+.dash__wrap--wide { max-width: 90rem; }

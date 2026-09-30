@@ -12,7 +12,7 @@ const LINKS = [
   { href: "/docs/install", label: "Docs" },
 ];
 
-export function DashNav({ email }: { email: string }) {
+export function DashNav({ email, isAdmin = false }: { email: string; isAdmin?: boolean }) {
   const path = usePathname();
   const router = useRouter();
 
@@ -24,7 +24,7 @@ export function DashNav({ email }: { email: string }) {
       </Link>
 
       <nav className="dash__links" aria-label="Dashboard">
-        {LINKS.map((l) => (
+        {(isAdmin ? [...LINKS, { href: "/admin", label: "Admin" }] : LINKS).map((l) => (
           <Link
             key={l.href} href={l.href} className="dash__link"
             aria-current={path === l.href ? "page" : undefined}

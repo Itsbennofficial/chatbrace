@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/legal/privacy", priority: 0.3, freq: "yearly" as const },
     { path: "/legal/terms", priority: 0.3, freq: "yearly" as const },
     { path: "/legal/dpa", priority: 0.3, freq: "yearly" as const },
+    { path: "/legal/sub-processors", priority: 0.3, freq: "monthly" as const },
   ];
 
   return [
