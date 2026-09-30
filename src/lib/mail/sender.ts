@@ -5,6 +5,7 @@ import { db, mailMessages, mailDomains, mailAttachments, mailSuppressions } from
 import { mailConfig, MAIL_LIMITS } from "./config";
 import { decryptSecret } from "./crypto";
 import { unsubscribeUrlFor } from "./unsubscribe";
+import { UNSUB_SENTINEL } from "./broadcasts";
 import { bounceAddress, unsubscribeAddress } from "./verp";
 import { addOpenPixel, trackLinks } from "./tracking";
 import { canonical } from "./addresses";
@@ -166,7 +167,11 @@ export async function sendOne(m: Msg): Promise<"sent" | "retried" | "failed" | "
       return "suppressed";
     }
 
-    let html = m.html ?? undefined;
+    // Each broadcast recipient's own signed unsubscribe link, now that the
+    // message exists. Done before click tracking, which skips these links.
+    const unsub = m.contactId ? unsubscribeUrlFor(m.contactId, m.id) : "";
+    let html = m.html?.split(UNSUB_SENTINEL).join(unsub) ?? undefined;
+    const text = m.text?.split(UNSUB_SENTINEL).join(unsub) ?? undefined;
     if (html) {
       const isUnsub = (url: string) => url.startsWith(`${mailConfig.appUrl}/api/mail/u/`);
       if (domain.clickTracking) html = trackLinks(html, m.id, isUnsub);
@@ -193,7 +198,7 @@ export async function sendOne(m: Msg): Promise<"sent" | "retried" | "failed" | "
       replyTo: m.replyTo.length ? m.replyTo : undefined,
       subject: m.subject,
       html,
-      text: m.text ?? undefined,
+      text,
       headers,
       messageId: `<${m.id}@${mailConfig.platform}>`,
       attachments: attachments.map((a) => ({

@@ -11,7 +11,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "typecheck": "tsc --noEmit",
-    "test:integration": "tsx --test tests/integration/*.test.mjs",
+    "test:integration": "tsx --test --test-concurrency=1 --test-timeout=120000 tests/integration/*.test.mjs",
     "test:serve": "node tests/helpers/serve.mjs",
     "build:worker": "node worker/build.mjs"
   },

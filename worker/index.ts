@@ -10,6 +10,7 @@ import { runBillingJobs, runRetentionJob } from "@/lib/jobs";
 import { withJobLock } from "@/lib/jobs/lock";
 import { sendDue, recoverStuck, closeTransport } from "@/lib/mail/sender";
 import { deliverDue } from "@/lib/mail/webhooks";
+import { expandDue } from "@/lib/mail/broadcasts";
 import { sql } from "@/db";
 import { closeRedis } from "@/lib/ratelimit";
 
@@ -28,12 +29,16 @@ const jobs: Job[] = [
   { name: "mail-recover", everyMs: 5 * MINUTE, run: () => withJobLock("chatbrace:mail-recover", () => recoverStuck()), last: 0 },
   // Customer webhooks (events and inbound). SSRF-guarded, signed, retried.
   { name: "mail-webhooks", everyMs: 5_000, run: () => deliverDue(), last: 0 },
+  // Broadcasts become individual queued messages; sending them still goes
+  // through the warm-up ceiling like everything else.
+  { name: "mail-broadcasts", everyMs: 30_000, run: () => withJobLock("chatbrace:mail-broadcasts", () => expandDue()), last: 0 },
 ];
 
 /** Jobs that run every few seconds would flood the journal; log them only when they did something. */
-const quiet = new Set(["mail-send", "mail-webhooks"]);
+const quiet = new Set(["mail-send", "mail-webhooks", "mail-broadcasts"]);
 const idle = (r: unknown) =>
-  r === "locked" || (typeof r === "object" && r !== null && (r as { claimed?: number }).claimed === 0);
+  r === "locked" || (typeof r === "object" && r !== null &&
+    ((r as { claimed?: number }).claimed === 0 || (r as { broadcasts?: number }).broadcasts === 0));
 
 let stopping = false;
 let running: Promise<unknown> | null = null;
