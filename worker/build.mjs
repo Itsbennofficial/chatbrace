@@ -21,4 +21,5 @@ const shared = {
 await build({ ...shared, entryPoints: ["worker/index.ts"], outfile: "dist/worker.mjs" });
 await build({ ...shared, entryPoints: ["worker/migrate.ts"], outfile: "dist/migrate.mjs" });
 await build({ ...shared, entryPoints: ["worker/mail-events.ts"], outfile: "dist/mail-events.mjs" });
-console.log("worker, migrate and mail-events bundled");
+await build({ ...shared, entryPoints: ["worker/mail-system-domain.ts"], outfile: "dist/mail-system-domain.mjs" });
+console.log("worker, migrate, mail-events and mail-system-domain bundled");

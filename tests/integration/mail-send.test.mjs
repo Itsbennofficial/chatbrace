@@ -89,6 +89,9 @@ const uniq = () => `${Date.now()}${Math.random().toString(36).slice(2, 6)}`;
 describe("domains", () => {
   test("names are normalised, and bad or reserved ones refused", () => {
     assert.equal(domains.normalizeDomain(" Mail.Example.COM. "), "mail.example.com");
+    // Only the system bootstrap may claim the platform root; subdomains never.
+    assert.equal(domains.normalizeDomain("chatbrace.test", { platformRoot: true }), "chatbrace.test");
+    assert.throws(() => domains.normalizeDomain("bounce.chatbrace.test", { platformRoot: true }));
     for (const bad of ["localhost", "1.2.3.4", "exa_mple.com", "-a.com", "chatbrace.test", "x.chatbrace.test", "a..com"]) {
       assert.throws(() => domains.normalizeDomain(bad), undefined, bad);
     }

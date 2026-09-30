@@ -86,9 +86,13 @@ export class OpenRouterProvider implements ModelProvider {
     const tokensOut = (u.completion_tokens as number) ?? fallbackOut;
     const cachedTokens = details.cached_tokens ?? 0;
     const cacheWriteTokens = details.cache_write_tokens ?? 0;
+    // What OpenRouter actually charged, when it says. Our price table is only
+    // a fallback: it can't know every model (a free model would otherwise be
+    // billed at the default model's rates) and prices move.
+    const reported = typeof u.cost === "number" && Number.isFinite(u.cost) ? u.cost : null;
     return {
       tokensIn, tokensOut, cachedTokens, cacheWriteTokens,
-      costUsd: computeCost(model, { tokensIn, tokensOut, cachedTokens, cacheWriteTokens }),
+      costUsd: reported ?? computeCost(model, { tokensIn, tokensOut, cachedTokens, cacheWriteTokens }),
     };
   }
 

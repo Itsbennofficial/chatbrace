@@ -52,7 +52,15 @@ export const MODELS: Record<string, ModelSpec> = {
 
 export const FALLBACK_MODEL = "qwen/qwen3.7-flash";
 
+/** Free (":free") models: no charge, and no cache breakpoints to pay for. */
+const FREE_SPEC: ModelSpec = {
+  ...MODELS[FALLBACK_MODEL]!,
+  cache: "none",
+  pricing: { in: 0, out: 0, cacheRead: 0, cacheWrite: null },
+};
+
 export function specFor(model: string): ModelSpec {
+  if (model.endsWith(":free")) return FREE_SPEC;
   return MODELS[model] ?? MODELS[FALLBACK_MODEL]!;
 }
 

@@ -16,14 +16,17 @@ export class MailError extends Error {
 const LABEL = /^(?!-)[a-z0-9-]{1,63}(?<!-)$/;
 
 /** Lowercase, trimmed, no trailing dot — or a MailError saying why not. */
-export function normalizeDomain(input: string): string {
+export function normalizeDomain(input: string, opts: { platformRoot?: boolean } = {}): string {
   const d = input.trim().toLowerCase().replace(/\.$/, "");
   const labels = d.split(".");
   if (d.length > 253 || labels.length < 2 || !labels.every((l) => LABEL.test(l))) {
     throw new MailError("That doesn't look like a domain name, e.g. example.com or mail.example.com.");
   }
   if (!/[a-z]/.test(labels.at(-1)!)) throw new MailError("Use a domain name, not an IP address.");
-  if (d === mailConfig.platform || d.endsWith(`.${mailConfig.platform}`)) {
+  // The platform domain and everything under it (bounce., in., mail.) are
+  // ChatBrace's own. Only the shell bootstrap may claim the root, for signing
+  // our sign-in mail — see worker/mail-system-domain.ts.
+  if (d === mailConfig.platform ? !opts.platformRoot : d.endsWith(`.${mailConfig.platform}`)) {
     throw new MailError("That domain belongs to ChatBrace.");
   }
   return d;
@@ -76,8 +79,8 @@ export const domainView = (d: typeof mailDomains.$inferSelect) => ({
   last_check: d.checkResult,
 });
 
-export async function createDomain(accountId: string, input: string) {
-  const name = normalizeDomain(input);
+export async function createDomain(accountId: string, input: string, opts: { platformRoot?: boolean } = {}) {
+  const name = normalizeDomain(input, opts);
 
   const takenElsewhere = await db.select({ id: mailDomains.id }).from(mailDomains)
     .where(and(eq(mailDomains.name, name), eq(mailDomains.status, "verified"), ne(mailDomains.accountId, accountId)))
