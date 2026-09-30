@@ -93,7 +93,7 @@ function dsn({ to, from, recipient, action = "failed", status = "5.1.1", diag = 
 
 function arf({ messageId, recipient, headerName = "X-Chatbrace-Message-Id" }) {
   return [
-    `From: staff@hotmail.example`, `To: fbl@chatbrace.test`, `Subject: complaint`,
+    `From: staff@hotmail.example`, `To: fbl@bounce.chatbrace.test`, `Subject: complaint`,
     `MIME-Version: 1.0`, `Content-Type: multipart/report; report-type=feedback-report; boundary="F"`, ``,
     `--F`, `Content-Type: text/plain`, ``, `This is an email abuse report.`, ``,
     `--F`, `Content-Type: message/feedback-report`, ``,
@@ -191,7 +191,7 @@ describe("bounce and complaint reports", () => {
     const [aud] = await db.insert(s.mailAudiences).values({ accountId: a.id, name: "n" }).returning();
     const [c] = await db.insert(s.mailContacts).values({ audienceId: aud.id, accountId: a.id, email: "angry@example.org" }).returning();
     const m = await sentMessage(a, d, "angry@example.org", { contactId: c.id });
-    const res = await (await call("fbl@chatbrace.test", arf({ messageId: m.id, recipient: "angry@example.org", headerName: "x-chatbrace-message-id" }))).json();
+    const res = await (await call("fbl@bounce.chatbrace.test", arf({ messageId: m.id, recipient: "angry@example.org", headerName: "x-chatbrace-message-id" }))).json();
     assert.equal(res.handled, "complaint");
     assert.equal(await suppressed(a.id, "angry@example.org"), true);
     const [after] = await db.select().from(s.mailContacts).where(eq(s.mailContacts.id, c.id));
@@ -201,7 +201,7 @@ describe("bounce and complaint reports", () => {
   test("a complaint with the recipient redacted still works for a one-recipient message", async () => {
     const { a, d } = await setup(`jmrp-${uniq()}`);
     const m = await sentMessage(a, d, "solo@example.org");
-    await call("fbl@chatbrace.test", arf({ messageId: m.id, recipient: null }));
+    await call("fbl@bounce.chatbrace.test", arf({ messageId: m.id, recipient: null }));
     assert.equal(await suppressed(a.id, "solo@example.org"), true);
   });
 
@@ -209,7 +209,7 @@ describe("bounce and complaint reports", () => {
     // Two recipients, so the one-recipient fallback can't be what makes this pass.
     const { a, d } = await setup(`arf2-${uniq()}`);
     const m = await sentMessage(a, d, ["calm@example.org", "cross@example.org"]);
-    await call("fbl@chatbrace.test", arf({ messageId: m.id, recipient: "cross@example.org" }));
+    await call("fbl@bounce.chatbrace.test", arf({ messageId: m.id, recipient: "cross@example.org" }));
     assert.equal(await suppressed(a.id, "cross@example.org"), true);
     assert.equal(await suppressed(a.id, "calm@example.org"), false);
   });
@@ -219,13 +219,13 @@ describe("bounce and complaint reports", () => {
     const m = await sentMessage(a, d, ["p@example.org", "q@example.org"]);
     const original = Buffer.from(`From: x@example.com\r\nTo: q@example.org\r\nX-Chatbrace-Message-Id: ${m.id}\r\n\r\nbody`).toString("base64");
     const raw = [
-      "From: fbl@yahoo.example", "To: fbl@chatbrace.test", "MIME-Version: 1.0",
+      "From: fbl@yahoo.example", "To: fbl@bounce.chatbrace.test", "MIME-Version: 1.0",
       'Content-Type: multipart/report; report-type=feedback-report; boundary="Z"', "",
       "--Z", "Content-Type: message/feedback-report", "", "Feedback-Type: abuse", "Original-Rcpt-To: <q@example.org>", "",
       "--Z", "Content-Type: message/rfc822", "Content-Transfer-Encoding: base64", "", original, "",
       "--Z--", "",
     ].join("\r\n");
-    const res = await (await call("fbl@chatbrace.test", raw)).json();
+    const res = await (await call("fbl@bounce.chatbrace.test", raw)).json();
     assert.equal(res.handled, "complaint");
     assert.equal(await suppressed(a.id, "q@example.org"), true);
     assert.equal(await suppressed(a.id, "p@example.org"), false);

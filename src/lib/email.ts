@@ -22,6 +22,16 @@ async function send(to: string, subject: string, text: string, link?: string) {
     outbox.push({ to, subject, text });
     return;
   }
+  if (process.env.EMAIL_TRANSPORT === "smtp") {
+    try {
+      await sendSystemMail(to, subject, text);
+    } catch (err) {
+      // Never take the request down: the user can ask for another link. But
+      // log loudly — a failing sign-in email quietly stops all signups.
+      console.error("[email] SYSTEM MAIL FAILED", to, subject, err);
+    }
+    return;
+  }
   const r = resend();
   if (!r) {
     console.log(`\n[email:dev] to=${to}\n  ${subject}\n  ${link ?? text}\n`);
@@ -112,4 +122,36 @@ export function sendTrialEndedEmail(opts: { to: string }) {
     "Your ChatBrace trial has ended",
     "Your free trial period is over, so your chatbot has stopped answering. Everything you set up is still there — pick a plan from your dashboard to switch it back on."
   );
+}
+
+/**
+ * ChatBrace's own mail (sign-in links, resets, billing notices) through our
+ * own MTA — DKIM-signed with the platform domain's key from mail_domains.
+ *
+ * It deliberately BYPASSES the customer queue and its warm-up ceiling: a
+ * verification email must never wait behind a broadcast, and a few hundred
+ * of these a day is exactly the kind of low, steady volume that builds a
+ * reputation rather than risks one.
+ */
+async function sendSystemMail(to: string, subject: string, text: string) {
+  const { getTransport } = await import("@/lib/mail/sender");
+  const { decryptSecret } = await import("@/lib/mail/crypto");
+  const { mailConfig } = await import("@/lib/mail/config");
+  const { db, mailDomains } = await import("@/db");
+  const { and, eq } = await import("drizzle-orm");
+
+  const fromAddress = /<([^>]+)>/.exec(FROM)?.[1] ?? FROM;
+  const domain = fromAddress.split("@")[1]!.toLowerCase();
+  const [d] = await db.select().from(mailDomains)
+    .where(and(eq(mailDomains.name, domain), eq(mailDomains.status, "verified"))).limit(1);
+  if (!d) throw new Error(`No verified mail domain for ${domain}: add it in the Mail dashboard so system mail can be signed.`);
+
+  await getTransport().sendMail({
+    from: FROM,
+    to,
+    subject,
+    text,
+    envelope: { from: `system@${mailConfig.bounceDomain}`, to: [to] },
+    dkim: { domainName: d.name, keySelector: d.dkimSelector, privateKey: decryptSecret(d.dkimPrivateKeyEnc) },
+  });
 }

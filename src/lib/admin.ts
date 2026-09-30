@@ -237,3 +237,30 @@ export async function resolveOverage(periodId: string, how: "collected" | "waive
   });
   return true;
 }
+
+/* ---------------------------------------------------------------- mail */
+
+export async function mailOverview(now = new Date()) {
+  const { capsFor, sentToday } = await import("@/lib/mail/warmup");
+  const { mailMessages, mailWaitlist } = await import("@/db");
+  const { desc, inArray } = await import("drizzle-orm");
+  const caps = await capsFor(now);
+  const [queue] = await db.select({ n: sql<number>`count(*)::int` }).from(mailMessages)
+    .where(inArray(mailMessages.status, ["queued", "scheduled", "sending"]));
+  const [failed] = await db.select({ n: sql<number>`count(*)::int` }).from(mailMessages)
+    .where(and(eq(mailMessages.status, "failed"), gte(mailMessages.updatedAt, new Date(now.getTime() - 86_400_000))));
+  const [early] = await db.select({ n: sql<number>`count(*)::int` }).from(accounts).where(eq(accounts.mailAccess, true));
+  const [wl] = await db.select({ n: sql<number>`count(*)::int` }).from(mailWaitlist);
+  const recent = await db.select().from(mailWaitlist).orderBy(desc(mailWaitlist.createdAt)).limit(20);
+  return {
+    warmupStartedAt: caps.warmupStartedAt,
+    ceilingToday: caps.global,
+    perAccountCap: caps.perAccount,
+    sentToday: await sentToday(now),
+    queueDepth: queue?.n ?? 0,
+    failed24h: failed?.n ?? 0,
+    earlyAccess: early?.n ?? 0,
+    waitlist: wl?.n ?? 0,
+    recentWaitlist: recent,
+  };
+}

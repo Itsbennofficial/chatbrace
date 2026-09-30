@@ -37,6 +37,8 @@ const ADMIN_API = [
   ["POST", "/api/admin/accounts/00000000-0000-0000-0000-000000000000/mail-access", { enabled: true }],
   ["POST", "/api/admin/accounts/00000000-0000-0000-0000-000000000000/enterprise", { quotaOverride: 1, maxChatbotsOverride: 1, months: 1 }],
   ["POST", "/api/admin/overage/00000000-0000-0000-0000-000000000000/resolve", { how: "waived" }],
+  // Starting warm-up opens the mail floodgate: the most important one to hide.
+  ["POST", "/api/admin/mail/warmup", { action: "start" }],
 ];
 
 describe("admin is invisible to non-admins", () => {

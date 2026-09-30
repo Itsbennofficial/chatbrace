@@ -11,7 +11,11 @@ export const mailConfig = {
   get bounceDomain() { return `bounce.${this.platform}`; },
   get inboundDomain() { return `in.${this.platform}`; },
   get mtaHostname() { return `mail.${this.platform}`; },
-  get complaintsAddress() { return `fbl@${this.platform}`; },
+  // On the bounce subdomain, not the root: this server only ever receives
+  // mail for bounce.<platform> and *.in.<platform>. The root domain's own
+  // mail (privacy@, hello@ — published in the privacy policy) stays with a
+  // proper forwarder and can never be swallowed by this MTA.
+  get complaintsAddress() { return `fbl@${this.bounceDomain}`; },
   /** Where tracking pixels, click redirects and unsubscribe links point. */
   get appUrl() { return site.url.replace(/\/+$/, ""); },
   // Read live, not at import: tests point the sender at a dead port to prove

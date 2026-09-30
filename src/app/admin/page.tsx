@@ -1,6 +1,6 @@
-import { adminOverview } from "@/lib/admin";
+import { adminOverview, mailOverview } from "@/lib/admin";
 import { PLANS, type Tier } from "@/lib/plans";
-import { MailAccessToggle, EnterpriseForm, ResolveOverage, RunJob } from "@/components/dash/admin-actions";
+import { MailAccessToggle, EnterpriseForm, ResolveOverage, RunJob, WarmupControl } from "@/components/dash/admin-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +12,7 @@ const day = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: 
 
 export default async function AdminPage() {
   const o = await adminOverview();
+  const m = await mailOverview();
 
   return (
     <>
@@ -93,6 +94,30 @@ export default async function AdminPage() {
             </tbody>
           </table>
         </div>
+      </div>
+
+      <div className="d-card" style={{ marginTop: "1rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+          <h2>Mail</h2>
+          <span className="d-tag">{m.warmupStartedAt ? `warm-up since ${day(new Date(m.warmupStartedAt))}` : "not sending"}</span>
+          <span style={{ marginLeft: "auto" }}><WarmupControl started={!!m.warmupStartedAt} /></span>
+        </div>
+        <dl className="d-dl">
+          <dt>Today&apos;s ceiling</dt><dd>{m.ceilingToday.toLocaleString()} recipients ({m.sentToday.toLocaleString()} sent)</dd>
+          <dt>Per account</dt><dd>{m.perAccountCap.toLocaleString()} a day during early access</dd>
+          <dt>Queued</dt><dd>{m.queueDepth.toLocaleString()}</dd>
+          <dt>Failed, 24h</dt><dd>{m.failed24h}</dd>
+          <dt>Early access</dt><dd>{m.earlyAccess} accounts</dd>
+          <dt>Waitlist</dt><dd>{m.waitlist}</dd>
+        </dl>
+        {m.recentWaitlist.length > 0 && (
+          <div className="d-tablewrap"><table className="d-table">
+            <thead><tr><th>Waitlist</th><th>From</th><th>Joined</th></tr></thead>
+            <tbody>{m.recentWaitlist.map((w) => (
+              <tr key={w.id}><td>{w.email}</td><td>{w.source ?? "—"}</td><td>{day(w.createdAt)}</td></tr>
+            ))}</tbody>
+          </table></div>
+        )}
       </div>
 
       <div className="d-card" style={{ marginTop: "1rem" }}>

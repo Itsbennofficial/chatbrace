@@ -97,3 +97,18 @@ export function RunJob({ job, label }: { job: "billing" | "retention"; label: st
     </div>
   );
 }
+
+export function WarmupControl({ started }: { started: boolean }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const go = async (action: "start" | "stop") => {
+    if (action === "start" && !window.confirm("Start warm-up? Only after preflight.sh and relay-test.mjs both pass.")) return;
+    setBusy(true);
+    await post("/api/admin/mail/warmup", { action });
+    setBusy(false);
+    router.refresh();
+  };
+  return started
+    ? <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => go("stop")}>Pause sending</button>
+    : <button type="button" className="btn" disabled={busy} onClick={() => go("start")}>Start warm-up</button>;
+}
