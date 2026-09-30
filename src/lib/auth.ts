@@ -11,7 +11,7 @@ const isTier = (v: unknown): v is Tier =>
 
 export const auth = betterAuth({
   appName: "ChatBrace",
-  baseURL: process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_SITE_URL,
+  baseURL: process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_SITE_URL,
   secret: process.env.BETTER_AUTH_SECRET,
 
   database: drizzleAdapter(db, {

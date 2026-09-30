@@ -7,7 +7,7 @@ import { site } from "@/lib/site";
  * reserved TLD, so the development default can never send real mail.
  */
 export const mailConfig = {
-  platform: (process.env.MAIL_PLATFORM_DOMAIN ?? "chatbrace.test").toLowerCase(),
+  platform: (process.env.MAIL_PLATFORM_DOMAIN || "chatbrace.test").toLowerCase(),
   get bounceDomain() { return `bounce.${this.platform}`; },
   get inboundDomain() { return `in.${this.platform}`; },
   get mtaHostname() { return `mail.${this.platform}`; },
@@ -20,8 +20,8 @@ export const mailConfig = {
   get appUrl() { return site.url.replace(/\/+$/, ""); },
   // Read live, not at import: tests point the sender at a dead port to prove
   // that a failed hand-off is retried rather than lost.
-  get smtpHost() { return process.env.MAIL_SMTP_HOST ?? "127.0.0.1"; },
-  get smtpPort() { return Number(process.env.MAIL_SMTP_PORT ?? 25); },
+  get smtpHost() { return process.env.MAIL_SMTP_HOST || "127.0.0.1"; },
+  get smtpPort() { return Number(process.env.MAIL_SMTP_PORT || 25); },
 };
 
 /** Hard limits. Generous enough for real mail, tight enough to stop abuse. */

@@ -13,7 +13,7 @@ import { parsePostfixLine } from "@/lib/mail/postfix-log";
 import { applyDeliveryLine } from "@/lib/mail/delivery";
 import { sql } from "@/db";
 
-const CURSOR = process.env.MAIL_EVENTS_CURSOR ?? "/var/lib/chatbrace/postfix-journal.cursor";
+const CURSOR = process.env.MAIL_EVENTS_CURSOR || "/var/lib/chatbrace/postfix-journal.cursor";
 
 /**
  * journald's JSON keeps the "postfix/smtp[812]: " prefix OUT of MESSAGE, in

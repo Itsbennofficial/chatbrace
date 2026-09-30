@@ -1,6 +1,6 @@
 import { Resend } from "resend";
 
-const FROM = process.env.EMAIL_FROM ?? "ChatBrace <hello@chatbrace.com>";
+const FROM = process.env.EMAIL_FROM || "ChatBrace <hello@chatbrace.com>";
 
 let client: Resend | null = null;
 function resend(): Resend | null {

@@ -3,7 +3,7 @@ import postgres from "postgres";
 import * as schema from "./schema";
 
 const url =
-  process.env.DATABASE_URL ??
+  process.env.DATABASE_URL ||
   "postgres://chatbrace:chatbrace@localhost:5432/chatbrace";
 
 declare global {

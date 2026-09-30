@@ -123,7 +123,7 @@ async function prepare(ctx: ChatContext, message: string): Promise<Prepared | nu
   ]);
   const history = recent.reverse();
 
-  const model = ctx.bot.model ?? process.env.DEFAULT_MODEL ?? FALLBACK_MODEL;
+  const model = ctx.bot.model || process.env.DEFAULT_MODEL || FALLBACK_MODEL;
   const spec = specFor(model);
 
   const built = buildPrompt({

@@ -102,7 +102,7 @@ export class OpenRouterProvider implements ModelProvider {
       headers: {
         Authorization: `Bearer ${this.#key}`,
         "Content-Type": "application/json",
-        "HTTP-Referer": process.env.NEXT_PUBLIC_SITE_URL ?? "https://chatbrace.com",
+        "HTTP-Referer": process.env.NEXT_PUBLIC_SITE_URL || "https://chatbrace.com",
         "X-Title": "ChatBrace",
       },
       body: JSON.stringify(this.#body(req, stream)),

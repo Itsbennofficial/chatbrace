@@ -7,7 +7,7 @@ import { site } from "@/lib/site";
 import { getBilling } from "./paystack";
 import { BillingError, type ChargeResult, type SavedCard } from "./provider";
 
-export const CURRENCY = (process.env.BILLING_CURRENCY ?? "USD").toUpperCase();
+export const CURRENCY = (process.env.BILLING_CURRENCY || "USD").toUpperCase();
 /** Renewal is attempted this many days before the period ends. */
 export const RENEW_LEAD_DAYS = 3;
 

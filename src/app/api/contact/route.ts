@@ -79,7 +79,7 @@ export async function POST(req: Request) {
       await resend.emails.send({
         // Every header value is a constant. Nothing submitted goes here.
         from: "ChatBrace <sales@chatbrace.com>",
-        to: process.env.SALES_INBOX ?? "sales@chatbrace.com",
+        to: process.env.SALES_INBOX || "sales@chatbrace.com",
         subject: "New sales enquiry",
         // No reply_to from user input — that is a header injection target,
         // and an auto-reply to a forged address makes us a spam relay.

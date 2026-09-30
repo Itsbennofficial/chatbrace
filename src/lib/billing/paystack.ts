@@ -11,7 +11,7 @@ import {
  * webhook secret, whatever an env template might suggest. Base URL is
  * overridable so the whole billing path can run against a stub in tests.
  */
-const BASE = (process.env.PAYSTACK_BASE_URL ?? "https://api.paystack.co").replace(/\/+$/, "");
+const BASE = (process.env.PAYSTACK_BASE_URL || "https://api.paystack.co").replace(/\/+$/, "");
 
 type PaystackEnvelope<T> = { status: boolean; message: string; data: T };
 

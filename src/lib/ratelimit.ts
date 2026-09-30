@@ -123,7 +123,7 @@ const seen = new Map<string, number>();
 /** Never store a raw IP — pseudonymise it. */
 export function hashIp(ip: string): string {
   let h = 5381;
-  const salted = `${ip}:${process.env.IP_HASH_SALT ?? "chatbrace-dev"}`;
+  const salted = `${ip}:${process.env.IP_HASH_SALT || "chatbrace-dev"}`;
   for (let i = 0; i < salted.length; i++) h = ((h << 5) + h + salted.charCodeAt(i)) | 0;
   return (h >>> 0).toString(36);
 }
