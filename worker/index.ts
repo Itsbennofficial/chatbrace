@@ -6,7 +6,7 @@
  * Bundled by worker/build.mjs into dist/worker.mjs, so production needs no
  * TypeScript tooling. Runs as its own systemd unit next to the web app.
  */
-import { runBillingJobs, runRetentionJob } from "@/lib/jobs";
+import { runBillingJobs, runReconcileJob, runRetentionJob } from "@/lib/jobs";
 import { withJobLock } from "@/lib/jobs/lock";
 import { sendDue, recoverStuck, closeTransport } from "@/lib/mail/sender";
 import { deliverDue } from "@/lib/mail/webhooks";
@@ -23,6 +23,8 @@ type Job = { name: string; everyMs: number; run: () => Promise<unknown>; last: n
 const jobs: Job[] = [
   { name: "billing", everyMs: 15 * MINUTE, run: () => runBillingJobs(), last: 0 },
   { name: "retention", everyMs: 60 * MINUTE, run: () => runRetentionJob(), last: 0 },
+  // A customer who paid and closed the tab before the popup reported back.
+  { name: "billing-reconcile", everyMs: 2 * MINUTE, run: () => runReconcileJob(), last: 0 },
   // Mail: the queue is drained often so an API send goes out within seconds.
   // It never exceeds the warm-up ceiling, which is 0 until warm-up starts.
   { name: "mail-send", everyMs: 5_000, run: () => withJobLock("chatbrace:mail-send", () => sendDue()), last: 0 },
@@ -35,10 +37,11 @@ const jobs: Job[] = [
 ];
 
 /** Jobs that run every few seconds would flood the journal; log them only when they did something. */
-const quiet = new Set(["mail-send", "mail-webhooks", "mail-broadcasts"]);
+const quiet = new Set(["mail-send", "mail-webhooks", "mail-broadcasts", "billing-reconcile"]);
 const idle = (r: unknown) =>
   r === "locked" || (typeof r === "object" && r !== null &&
-    ((r as { claimed?: number }).claimed === 0 || (r as { broadcasts?: number }).broadcasts === 0));
+    ((r as { claimed?: number }).claimed === 0 || (r as { broadcasts?: number }).broadcasts === 0 ||
+     (r as { checked?: number }).checked === 0 || "skipped" in r));
 
 let stopping = false;
 let running: Promise<unknown> | null = null;

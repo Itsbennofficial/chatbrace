@@ -30,6 +30,9 @@ export const renewalDueAt = (periodEnd: Date) => new Date(periodEnd.getTime() - 
 
 /** Paystack allows only - . = and alphanumerics. UUIDs are hex and hyphens. */
 const ymd = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, "");
+/** Left on a still-pending payment whose provider record didn't match. Needs a human. */
+export const MISMATCH_MESSAGE = "Amount, currency or payment id did not match.";
+
 export const refs = {
   checkout: () => `cb-co-${randomUUID()}`,
   /** Every automatic renewal attempt for one period shares this prefix. */
@@ -176,7 +179,7 @@ export async function settle(reference: string, known?: ChargeResult): Promise<S
       reference, expected: [payment.amountCents, payment.currency, payment.id],
       got: [result.amountCents, result.currency, metaPaymentId],
     });
-    await db.update(payments).set({ gatewayMessage: "Amount, currency or payment id did not match." })
+    await db.update(payments).set({ gatewayMessage: MISMATCH_MESSAGE })
       .where(and(eq(payments.id, payment.id), eq(payments.status, "pending")));
     return "mismatch";
   }

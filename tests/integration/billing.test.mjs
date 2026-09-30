@@ -394,3 +394,62 @@ describe("quota warnings", () => {
     assert.match(mine[1].subject, /trial has run out/, "trial copy, not the paid overage copy");
   });
 });
+
+describe("reconcile: customer-started payments nobody reported back", () => {
+  const MIN = 60_000;
+  const later = (ms) => new Date(Date.now() + ms);
+  const start = async (label) => {
+    const acct = await freshAccount(label);
+    const c = await svc.startCheckout({ accountId: acct.accountId, email: acct.email, tier: "growth", interval: "monthly" });
+    return { acct, c };
+  };
+  // Pays on the stub's checkout; the browser never follows the redirect back.
+  const pay = (c) => fetch(`${c.authorizationUrl}?outcome=success`, { redirect: "manual" });
+  const row = async (ref) => (await db.select().from(s.payments).where(eq(s.payments.reference, ref)))[0];
+
+  test("paid, then the tab closed: the plan is applied anyway", async () => {
+    const { acct, c } = await start("rc-paid");
+    await pay(c);
+    assert.equal((await row(c.reference)).status, "pending");
+    await jobs.runReconcile(later(3 * MIN));
+    assert.equal((await row(c.reference)).status, "success");
+    assert.equal((await sub(acct.accountId)).tier, "growth");
+  });
+
+  test("too fresh to ask about: left to the popup", async () => {
+    const { c } = await start("rc-fresh");
+    await pay(c);
+    await jobs.runReconcile(new Date());
+    assert.equal((await row(c.reference)).status, "pending");
+  });
+
+  test("abandoned mid-checkout is NOT marked failed inside the window", async () => {
+    const { acct, c } = await start("rc-open"); // Paystack says "abandoned" until paid
+    await jobs.runReconcile(later(3 * MIN));
+    assert.equal((await row(c.reference)).status, "pending");
+    // ...and finishing the payment in the same popup still lands.
+    await pay(c);
+    await jobs.runReconcile(later(10 * MIN));
+    assert.equal((await sub(acct.accountId)).tier, "growth");
+  });
+
+  test("never paid: closed after a day, and a late payment still lands", async () => {
+    const { acct, c } = await start("rc-stale");
+    await jobs.runReconcile(later(DAY + MIN));
+    const closed = await row(c.reference);
+    assert.equal(closed.status, "failed");
+    assert.equal(closed.gatewayMessage, "Checkout was not completed.");
+    await pay(c);
+    assert.equal(await svc.settle(c.reference), "applied");
+    assert.equal((await sub(acct.accountId)).tier, "growth");
+  });
+
+  test("a mismatch waits for a human and is not asked about again", async () => {
+    const { acct, c } = await start("rc-mismatch");
+    await db.update(s.payments).set({ gatewayMessage: svc.MISMATCH_MESSAGE }).where(eq(s.payments.reference, c.reference));
+    await pay(c); // were it asked, this would apply the plan
+    await jobs.runReconcile(later(3 * MIN));
+    assert.equal((await row(c.reference)).status, "pending");
+    assert.equal((await sub(acct.accountId)).tier, "trial");
+  });
+});

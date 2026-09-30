@@ -1,5 +1,5 @@
 import { withJobLock } from "./lock";
-import { runRenewals, runExpiry, runRollover, runOverage } from "./billing";
+import { runRenewals, runExpiry, runRollover, runOverage, runReconcile } from "./billing";
 import { runRetention } from "./retention";
 
 /**
@@ -14,6 +14,11 @@ export async function runBillingJobs(now = new Date()) {
     rollover: await runRollover(now),
     overage: await runOverage(now),
   }));
+}
+
+/** Its own lock and a short interval: a paying customer shouldn't wait 15 minutes. */
+export async function runReconcileJob(now = new Date()) {
+  return withJobLock("chatbrace:billing-reconcile", () => runReconcile(now));
 }
 
 export async function runRetentionJob(now = new Date()) {

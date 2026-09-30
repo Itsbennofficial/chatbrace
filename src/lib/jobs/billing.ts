@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, inArray, isNotNull, isNull, like, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, like, lt, lte, ne, or } from "drizzle-orm";
 import { db, accounts, subscriptions, quotaPeriods, payments } from "@/db";
 import { PLANS, type Tier } from "@/lib/plans";
 import { addMonths } from "@/lib/provision";
@@ -6,7 +6,7 @@ import { getBilling } from "@/lib/billing/paystack";
 import { BillingError, type ChargeResult } from "@/lib/billing/provider";
 import {
   CURRENCY, PAID_TIERS, priceCents, refs, savedCard, settle,
-  overageCents, OVERAGE_MINIMUM_CENTS, type Interval,
+  overageCents, OVERAGE_MINIMUM_CENTS, MISMATCH_MESSAGE, type Interval,
 } from "@/lib/billing/service";
 import { sendRenewalFailedEmail, sendPastDueEmail, sendTrialEndedEmail } from "@/lib/email";
 
@@ -181,6 +181,85 @@ async function renewOne(sub: Sub, now: Date): Promise<RenewResult> {
 }
 
 /* ================================================================== expiry */
+
+/* ------------------------------------------------------------- reconcile */
+
+/** Give the popup time to report success itself before we go and ask. */
+const RECONCILE_MIN_AGE = 2 * 60_000;
+/** An unpaid checkout still open after this gets one last look, then is closed. */
+const RECONCILE_GIVE_UP = DAY;
+
+/**
+ * Payments the CUSTOMER started — first purchase (cb-co-) and "pay now"
+ * (cb-rp-) — are settled when their browser comes back or when the webhook
+ * arrives. Neither is guaranteed: a customer can pay and close the tab, and a
+ * Paystack account has ONE webhook URL, which may belong to another site on
+ * the same account (it does: 7lorence.com). Without this, that customer is
+ * charged and never gets their plan. So ask Paystack directly.
+ *
+ * Only SUCCESS is acted on inside the window. Paystack reports "abandoned"
+ * for a checkout the customer simply hasn't finished — still typing, or in a
+ * 3-D Secure step — and a declined card can be retried in the same popup.
+ * settle() rightly calls those failed when the customer comes BACK; a job
+ * polling mid-checkout must not.
+ *
+ * Automatic renewals (cb-rn-) and overage (cb-ov-) need none of this: the job
+ * that charges them verifies its own pending attempts before charging again.
+ */
+export async function runReconcile(now = new Date()) {
+  const billing = getBilling();
+  if (!billing.configured) return { skipped: "payments not configured" };
+
+  const ours = and(
+    eq(payments.status, "pending"),
+    or(like(payments.reference, "cb-co-%"), like(payments.reference, "cb-rp-%")),
+    // A mismatch waits for a human; asking again every run changes nothing.
+    or(isNull(payments.gatewayMessage), ne(payments.gatewayMessage, MISMATCH_MESSAGE)),
+  );
+  const cols = { id: payments.id, reference: payments.reference };
+  const giveUp = new Date(now.getTime() - RECONCILE_GIVE_UP);
+  // Newest first: the customer who has just paid is the one waiting, and a
+  // pile of abandoned checkouts must never crowd them out.
+  const open = await db.select(cols).from(payments)
+    .where(and(ours, lt(payments.createdAt, new Date(now.getTime() - RECONCILE_MIN_AGE)), gte(payments.createdAt, giveUp)))
+    .orderBy(desc(payments.createdAt)).limit(100);
+  const stale = await db.select(cols).from(payments)
+    .where(and(ours, lt(payments.createdAt, giveUp)))
+    .orderBy(asc(payments.createdAt)).limit(50);
+
+  const summary = { checked: open.length + stale.length, applied: 0, failed: 0, open: 0, closed: 0, mismatch: 0, errors: 0 };
+  for (const [row, isStale] of [...open.map((r) => [r, false] as const), ...stale.map((r) => [r, true] as const)]) {
+    try {
+      let result: ChargeResult;
+      try {
+        result = await billing.verify(row.reference);
+      } catch (err) {
+        // Paystack never saw it, so nothing can be paid: settle() closes it.
+        if (err instanceof BillingError && err.notFound) {
+          await settle(row.reference);
+          summary.failed++;
+          continue;
+        }
+        throw err;
+      }
+      if (result.outcome === "success") {
+        if ((await settle(row.reference, result)) === "mismatch") summary.mismatch++;
+        else summary.applied++;
+      } else if (isStale) {
+        // Never paid. If the money does turn up later, settle() still flips
+        // failed -> success, so closing it here can't lose a payment.
+        await db.update(payments).set({
+          status: "failed", gatewayMessage: "Checkout was not completed.", settledAt: now,
+        }).where(and(eq(payments.id, row.id), eq(payments.status, "pending")));
+        summary.closed++;
+      } else summary.open++;
+    } catch (err) {
+      console.error("[billing] reconcile", row.reference, err);
+      summary.errors++;
+    }
+  }
+  return summary;
+}
 
 export async function runExpiry(now = new Date()) {
   // Cancelled plans end quietly at period end — that is what the customer asked for.
