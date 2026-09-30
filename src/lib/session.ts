@@ -34,7 +34,11 @@ export type AppSession = {
   messageQuota: number;
   maxChatbots: number;
   subscriptionId: string;
+  /** 'trialing' | 'active' | 'past_due' | 'cancelled' | 'expired' */
+  subscriptionStatus: string;
   billingPeriodEnd: Date;
+  /** True when chatbots can answer right now. */
+  live: boolean;
 };
 
 export async function requireSession(): Promise<AppSession> {
@@ -74,7 +78,9 @@ export async function requireSession(): Promise<AppSession> {
     messageQuota: sub.quotaOverride ?? plan.messageQuota,
     maxChatbots: sub.maxChatbotsOverride ?? plan.maxChatbots,
     subscriptionId: sub.id,
+    subscriptionStatus: sub.status,
     billingPeriodEnd: sub.billingPeriodEnd,
+    live: (sub.status === "active" || sub.status === "trialing") && sub.billingPeriodEnd > new Date(),
   };
 }
 

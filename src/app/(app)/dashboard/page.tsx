@@ -46,12 +46,29 @@ export default async function DashboardPage() {
         />
       </div>
 
-      {session.pendingTier && (
+      {!session.live && (
         <div className="d-warn" style={{ marginBottom: "1.5rem" }}>
-          You picked <strong>{PLANS[session.pendingTier].name}</strong> at signup.
-          Card payments aren&apos;t switched on yet, so you&apos;re on the free trial
-          for now — we&apos;ll email you the moment checkout opens and nothing will
-          have been charged in the meantime.
+          {session.subscriptionStatus === "past_due"
+            ? "We couldn't collect payment before your period ended, so your chatbots have stopped answering. "
+            : session.subscriptionStatus === "cancelled"
+              ? "Your plan has ended, so your chatbots have stopped answering. "
+              : "Your free trial has ended, so your chatbots have stopped answering. "}
+          Everything you set up is still here.{" "}
+          <Link href="/dashboard/billing" style={{ color: "var(--accent-soft)", textDecoration: "underline" }}>
+            Pick a plan
+          </Link>{" "}
+          to switch them back on.
+        </div>
+      )}
+
+      {session.live && session.pendingTier && (
+        <div className="d-warn" style={{ marginBottom: "1.5rem" }}>
+          You picked <strong>{PLANS[session.pendingTier].name}</strong> at signup and
+          you&apos;re on the free trial until you finish setting it up.{" "}
+          <Link href="/dashboard/billing" style={{ color: "var(--accent-soft)", textDecoration: "underline" }}>
+            Finish on the billing page
+          </Link>
+          . Nothing has been charged.
         </div>
       )}
 
@@ -80,8 +97,13 @@ export default async function DashboardPage() {
           <p className="d-card__l">Plan</p>
           <p className="d-card__n">{session.plan.name}</p>
           <p className="d-card__s">
-            Renews {session.billingPeriodEnd.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}.
-            {" "}<Link href="/pricing" style={{ color: "var(--accent)" }}>Compare plans</Link>
+            {session.subscriptionStatus === "trialing"
+              ? "Trial ends "
+              : session.subscriptionStatus === "active"
+                ? "Renews "
+                : "Ended "}
+            {session.billingPeriodEnd.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}.
+            {" "}<Link href="/dashboard/billing" style={{ color: "var(--accent)" }}>Billing</Link>
           </p>
         </div>
 

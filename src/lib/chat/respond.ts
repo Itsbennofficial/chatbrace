@@ -1,9 +1,10 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import {
   db, chatbots, conversations, messages, knowledgeSources,
   subscriptions, quotaPeriods,
 } from "@/db";
 import { consumeQuota, releaseQuota } from "@/lib/quota";
+import { maybeWarnQuota } from "@/lib/quota-warnings";
 import { buildPrompt } from "@/lib/llm/prompt";
 import { getProvider } from "@/lib/llm/openrouter";
 import { specFor, FALLBACK_MODEL } from "@/lib/llm/models";
@@ -95,14 +96,32 @@ async function prepare(ctx: ChatContext, message: string): Promise<Prepared | nu
   const quota = await consumeQuota(
     ctx.bot.accountId, ctx.tier, ctx.quotaOverride, ctx.periodStart
   );
+
+  // Never awaited: a slow mail send must not delay a visitor's answer.
+  if (quota.reason !== "no_period") {
+    void maybeWarnQuota({
+      accountId: ctx.bot.accountId,
+      periodStart: ctx.periodStart,
+      used: quota.used,
+      limit: quota.limit,
+      paid: ctx.tier !== "trial",
+    }).catch((err) => console.error("[chat] quota warning", err));
+  }
+
   if (!quota.allowed) return null;
 
-  const [sources, history] = await Promise.all([
+  const [sources, recent] = await Promise.all([
     db.select().from(knowledgeSources).where(eq(knowledgeSources.chatbotId, ctx.bot.id)),
+    // The MOST RECENT turns, newest first, then flipped to reading order.
+    // Ascending + limit would hand the model the oldest six turns of a long
+    // conversation and answer a follow-up without the context it follows.
+    // role DESC breaks ties so a question always precedes its answer, even
+    // for rows written before the two were given distinct timestamps.
     db.select().from(messages)
       .where(eq(messages.conversationId, ctx.conversation.id))
-      .orderBy(asc(messages.createdAt)).limit(HISTORY_TURNS * 2),
+      .orderBy(desc(messages.createdAt), asc(messages.role)).limit(HISTORY_TURNS * 2),
   ]);
+  const history = recent.reverse();
 
   const model = ctx.bot.model ?? process.env.DEFAULT_MODEL ?? FALLBACK_MODEL;
   const spec = specFor(model);
@@ -140,10 +159,15 @@ async function persist(
 ) {
   const unanswered = result.text.trim() === ctx.bot.fallbackMessage.trim();
 
+  // Explicit, distinct timestamps. Inserted together, both rows would get the
+  // same now() to the microsecond and their order would be down to luck.
+  const askedAt = new Date();
+  const answeredAt = new Date(askedAt.getTime() + 1);
+
   await db.insert(messages).values([
-    { conversationId: ctx.conversation.id, role: "user", content: message },
+    { conversationId: ctx.conversation.id, role: "user", content: message, createdAt: askedAt },
     {
-      conversationId: ctx.conversation.id, role: "assistant", content: result.text,
+      conversationId: ctx.conversation.id, role: "assistant", content: result.text, createdAt: answeredAt,
       model: result.model,
       tokensIn: result.usage.tokensIn,
       tokensOut: result.usage.tokensOut,
@@ -155,10 +179,12 @@ async function persist(
     },
   ]);
 
+  // Computed in SQL, not from the copy loaded at the start of the request:
+  // two messages in one conversation at once would otherwise lose an update.
   await db.update(conversations).set({
-    lastMessageAt: new Date(),
-    messageCount: ctx.conversation.messageCount + 2,
-    wasUnanswered: ctx.conversation.wasUnanswered || unanswered,
+    lastMessageAt: answeredAt,
+    messageCount: sql`${conversations.messageCount} + 2`,
+    wasUnanswered: sql`${conversations.wasUnanswered} or ${unanswered}`,
   }).where(eq(conversations.id, ctx.conversation.id));
 
   if (ctx.bot.prefixHash !== prefixHash) {

@@ -23,6 +23,14 @@ function client(): Redis | null {
   return redis;
 }
 
+/** For graceful shutdown (the worker) and for tests, which otherwise hang on the open socket. */
+export async function closeRedis() {
+  if (redis) {
+    await redis.quit().catch(() => redis?.disconnect());
+    redis = null;
+  }
+}
+
 const memory = new Map<string, { count: number; resetAt: number }>();
 
 export type RateResult = { ok: boolean; remaining: number; resetAt: number };

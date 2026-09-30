@@ -18,6 +18,11 @@ export const accounts = pgTable("accounts", {
   // What they picked at signup before checkout existed. The dashboard says
   // "finish setting up Growth" instead of quietly putting them on trial.
   pendingTier: text("pending_tier"),
+  // NULL = keep until the customer deletes. The privacy policy promises exactly
+  // that; the retention job must never apply a default window of its own.
+  retentionDays: integer("retention_days"),
+  // ChatBrace Mail is Coming soon publicly. Early access is granted per account.
+  mailAccess: boolean("mail_access").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
@@ -107,6 +112,12 @@ export const subscriptions = pgTable("subscriptions", {
   provider: text("provider").notNull().default("paystack"),
   providerSubscriptionRef: text("provider_subscription_ref"),
   providerAuthorizationRef: text("provider_authorization_ref"),
+  // Paystack: "only the email used to create an authorization can be used to
+  // charge it". Stored apart from billing_email, which the customer may change.
+  providerAuthorizationEmail: text("provider_authorization_email"),
+  cardBrand: text("card_brand"),
+  cardLast4: text("card_last4"),
+  cardExp: text("card_exp"),
   status: text("status").notNull().default("active"),
   // Negotiated per account. Runtime limit is always
   // `quotaOverride ?? PLANS[tier].messageQuota` — never the constant.
@@ -119,6 +130,19 @@ export const subscriptions = pgTable("subscriptions", {
   nextChargeAt: timestamp("next_charge_at", { withTimezone: true }),
   chargeAttempts: integer("charge_attempts").notNull().default(0),
   pastDueAt: timestamp("past_due_at", { withTimezone: true }),
+  // Every period is derived from ONE anchor: period k is
+  // [addMonths(anchor, k), addMonths(anchor, k+1)). Chaining addMonths off the
+  // previous end drifts (Jan 31 -> Feb 28 -> Mar 28) and quietly shortens
+  // every month after a short one.
+  anchorAt: timestamp("anchor_at", { withTimezone: true }),
+  // Months of service paid for since the anchor. billing_period_end is always
+  // addMonths(anchor_at, months_paid), so an interval change cannot break it.
+  monthsPaid: integer("months_paid").notNull().default(0),
+  cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+  // Plan changes between paid tiers take effect at the next renewal. No
+  // proration maths, so no proration mistakes.
+  scheduledTier: text("scheduled_tier"),
+  scheduledInterval: text("scheduled_interval"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [
   uniqueIndex("subs_account_idx").on(t.accountId),
@@ -135,7 +159,49 @@ export const quotaPeriods = pgTable("quota_periods", {
   messagesUsed: integer("messages_used").notNull().default(0),
   overageMessages: integer("overage_messages").notNull().default(0),
   overageChargedAt: timestamp("overage_charged_at", { withTimezone: true }),
+  overageAttempts: integer("overage_attempts").notNull().default(0),
+  // Set when retries are exhausted or there is no card: a human follows up.
+  overageFlaggedAt: timestamp("overage_flagged_at", { withTimezone: true }),
+  // Claimed with a conditional UPDATE, so each warning goes out exactly once
+  // even when a released reservation walks the counter back over a threshold.
+  warned80At: timestamp("warned_80_at", { withTimezone: true }),
+  warned100At: timestamp("warned_100_at", { withTimezone: true }),
 }, (t) => [uniqueIndex("quota_account_period_idx").on(t.accountId, t.periodStart)]);
+
+/**
+ * Every money movement, attempted or settled. Written BEFORE the provider is
+ * called, so a crash between "charged" and "recorded" still leaves a row the
+ * webhook can settle — rather than a charge nobody knows about.
+ */
+export const payments = pgTable("payments", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  // SET NULL, not cascade: the privacy policy keeps account records "for as
+  // long afterwards as tax law requires". Deleting an account removes the
+  // customer's content, never the ledger of what they paid.
+  accountId: uuid("account_id").references(() => accounts.id, { onDelete: "set null" }),
+  // Who was charged, kept with the row because the account may be gone.
+  customerEmail: text("customer_email").notNull(),
+  subscriptionId: uuid("subscription_id").references(() => subscriptions.id, { onDelete: "set null" }),
+  quotaPeriodId: uuid("quota_period_id").references(() => quotaPeriods.id, { onDelete: "set null" }),
+  // 'checkout' | 'renewal' | 'overage'
+  kind: text("kind").notNull(),
+  provider: text("provider").notNull().default("paystack"),
+  // Paystack allows only - . = and alphanumerics. Unique per attempt.
+  reference: text("reference").notNull(),
+  amountCents: integer("amount_cents").notNull(),
+  currency: text("currency").notNull(),
+  // What this payment buys, snapshotted — the plan may change afterwards.
+  tier: text("tier"),
+  billingInterval: text("billing_interval"),
+  // 'pending' | 'success' | 'failed' | 'waived'
+  status: text("status").notNull().default("pending"),
+  gatewayMessage: text("gateway_message"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  settledAt: timestamp("settled_at", { withTimezone: true }),
+}, (t) => [
+  uniqueIndex("payments_reference_idx").on(t.reference),
+  index("payments_account_idx").on(t.accountId, t.createdAt),
+]);
 
 export const salesEnquiries = pgTable("sales_enquiries", {
   id: uuid("id").primaryKey().defaultRandom(),

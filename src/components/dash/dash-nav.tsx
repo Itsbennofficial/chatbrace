@@ -6,7 +6,9 @@ import { authClient } from "@/lib/auth-client";
 
 const LINKS = [
   { href: "/dashboard", label: "Overview" },
-  { href: "/chatbox-designs", label: "Designs" },
+  { href: "/dashboard/conversations", label: "Conversations" },
+  { href: "/dashboard/billing", label: "Billing" },
+  { href: "/dashboard/settings", label: "Settings" },
   { href: "/docs/install", label: "Docs" },
 ];
 
