@@ -7,6 +7,8 @@
  * TypeScript tooling. Runs as its own systemd unit next to the web app.
  */
 import { runBillingJobs, runRetentionJob } from "@/lib/jobs";
+import { withJobLock } from "@/lib/jobs/lock";
+import { sendDue, recoverStuck, closeTransport } from "@/lib/mail/sender";
 import { sql } from "@/db";
 import { closeRedis } from "@/lib/ratelimit";
 
@@ -19,7 +21,16 @@ type Job = { name: string; everyMs: number; run: () => Promise<unknown>; last: n
 const jobs: Job[] = [
   { name: "billing", everyMs: 15 * MINUTE, run: () => runBillingJobs(), last: 0 },
   { name: "retention", everyMs: 60 * MINUTE, run: () => runRetentionJob(), last: 0 },
+  // Mail: the queue is drained often so an API send goes out within seconds.
+  // It never exceeds the warm-up ceiling, which is 0 until warm-up starts.
+  { name: "mail-send", everyMs: 5_000, run: () => withJobLock("chatbrace:mail-send", () => sendDue()), last: 0 },
+  { name: "mail-recover", everyMs: 5 * MINUTE, run: () => withJobLock("chatbrace:mail-recover", () => recoverStuck()), last: 0 },
 ];
+
+/** Jobs that run every few seconds would flood the journal; log them only when they did something. */
+const quiet = new Set(["mail-send"]);
+const idle = (r: unknown) =>
+  r === "locked" || (typeof r === "object" && r !== null && (r as { claimed?: number }).claimed === 0);
 
 let stopping = false;
 let running: Promise<unknown> | null = null;
@@ -34,7 +45,9 @@ async function tick() {
     try {
       running = job.run();
       const result = await running;
-      console.log(JSON.stringify({ job: job.name, ms: Date.now() - started, result }));
+      if (!(quiet.has(job.name) && idle(result))) {
+        console.log(JSON.stringify({ job: job.name, ms: Date.now() - started, result }));
+      }
     } catch (err) {
       // One failing job must not stop the others, or the next tick.
       console.error(JSON.stringify({ job: job.name, error: String(err) }));
@@ -48,7 +61,8 @@ async function main() {
   console.log(JSON.stringify({ worker: "started", jobs: jobs.map((j) => j.name) }));
   while (!stopping) {
     await tick();
-    for (let i = 0; i < 30 && !stopping; i++) await new Promise((r) => setTimeout(r, 1000));
+    // Wake every second; each job decides whether it is due.
+    await new Promise((r) => setTimeout(r, 1000));
   }
 }
 
@@ -62,6 +76,7 @@ async function shutdown(signal: string) {
   stopping = true;
   console.log(JSON.stringify({ worker: "stopping", signal }));
   if (running) await running.catch(() => {});
+  closeTransport();
   await closeRedis();
   await sql.end({ timeout: 5 });
   process.exit(0);

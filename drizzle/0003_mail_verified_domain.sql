@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "mail_domains_verified_name_idx" ON "mail_domains" USING btree ("name") WHERE status = 'verified';

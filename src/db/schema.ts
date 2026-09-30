@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable, text, timestamp, integer, boolean, jsonb, uuid,
   uniqueIndex, index, real, char,
@@ -23,8 +24,11 @@ export const accounts = pgTable("accounts", {
   retentionDays: integer("retention_days"),
   // ChatBrace Mail is Coming soon publicly. Early access is granted per account.
   mailAccess: boolean("mail_access").notNull().default(false),
+  // Inbound addresses are <anything>@<slug>.in.<platform>. Random, not the
+  // account name: guessable slugs would invite spam to every customer.
+  mailInboundSlug: text("mail_inbound_slug"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-});
+}, (t) => [uniqueIndex("accounts_mail_inbound_slug_idx").on(t.mailInboundSlug)]);
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -300,3 +304,238 @@ export const appSettings = pgTable("app_settings", {
   value: text("value").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+/* ================================================================== MAIL
+ *
+ * ChatBrace Mail. Every table is scoped by account: suppressions, webhooks,
+ * analytics and inbound are per-tenant — the isolation Resend's flat,
+ * account-wide model doesn't give platforms that send for their customers.
+ */
+
+export const mailDomains = pgTable("mail_domains", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  accountId: uuid("account_id").references(() => accounts.id, { onDelete: "cascade" }).notNull(),
+  name: text("name").notNull(),                         // lowercased, no trailing dot
+  status: text("status").notNull().default("pending"),  // pending | verified | failed
+  dkimSelector: text("dkim_selector").notNull(),
+  // AES-256-GCM with MAIL_ENCRYPTION_KEY. A database leak alone must not
+  // hand anyone the ability to sign mail as a customer's domain.
+  dkimPrivateKeyEnc: text("dkim_private_key_enc").notNull(),
+  dkimPublicKey: text("dkim_public_key").notNull(),     // base64 SPKI, as published in DNS
+  openTracking: boolean("open_tracking").notNull().default(false),
+  clickTracking: boolean("click_tracking").notNull().default(false),
+  checkResult: jsonb("check_result").$type<Record<string, unknown>>(),
+  lastCheckedAt: timestamp("last_checked_at", { withTimezone: true }),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  uniqueIndex("mail_domains_account_name_idx").on(t.accountId, t.name),
+  index("mail_domains_name_idx").on(t.name),
+  // A domain can be VERIFIED by one account only. Pending duplicates are
+  // allowed, so a squatter adding someone else's domain can't block them.
+  uniqueIndex("mail_domains_verified_name_idx").on(t.name).where(sql`status = 'verified'`),
+]);
+
+export const mailApiKeys = pgTable("mail_api_keys", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  accountId: uuid("account_id").references(() => accounts.id, { onDelete: "cascade" }).notNull(),
+  name: text("name").notNull(),
+  // Shown once at creation. Only the SHA-256 is stored; the prefix is for
+  // recognising a key in a list, never for looking it up.
+  prefix: text("prefix").notNull(),
+  keyHash: text("key_hash").notNull(),
+  permission: text("permission").notNull().default("sending"), // sending | full
+  domainId: uuid("domain_id").references(() => mailDomains.id, { onDelete: "cascade" }),
+  lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  uniqueIndex("mail_api_keys_hash_idx").on(t.keyHash),
+  index("mail_api_keys_account_idx").on(t.accountId),
+]);
+
+export const mailMessages = pgTable("mail_messages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  accountId: uuid("account_id").references(() => accounts.id, { onDelete: "cascade" }).notNull(),
+  domainId: uuid("domain_id").references(() => mailDomains.id, { onDelete: "set null" }),
+  apiKeyId: uuid("api_key_id").references(() => mailApiKeys.id, { onDelete: "set null" }),
+  broadcastId: uuid("broadcast_id"),
+  contactId: uuid("contact_id"),
+  fromAddress: text("from_address").notNull(),
+  to: text("to").array().notNull(),
+  cc: text("cc").array().notNull().default([]),
+  bcc: text("bcc").array().notNull().default([]),
+  replyTo: text("reply_to").array().notNull().default([]),
+  subject: text("subject").notNull(),
+  html: text("html"),
+  text: text("text"),
+  headers: jsonb("headers").$type<Record<string, string>>().default({}),
+  tags: jsonb("tags").$type<{ name: string; value: string }[]>().default([]),
+  // queued | scheduled | sending | sent | delivered | delivery_delayed |
+  // bounced | complained | failed | suppressed | cancelled
+  status: text("status").notNull().default("queued"),
+  scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  // Postfix's queue id, from "250 2.0.0 Ok: queued as XXXX". Delivery events
+  // in the MTA log are keyed by it.
+  mtaQueueId: text("mta_queue_id"),
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error"),
+  idempotencyKey: text("idempotency_key"),
+  openCount: integer("open_count").notNull().default(0),
+  clickCount: integer("click_count").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  index("mail_messages_account_idx").on(t.accountId, t.createdAt),
+  index("mail_messages_queue_idx").on(t.status, t.scheduledAt),
+  index("mail_messages_mta_idx").on(t.mtaQueueId),
+  index("mail_messages_sent_idx").on(t.sentAt),
+  uniqueIndex("mail_messages_idempotency_idx").on(t.accountId, t.idempotencyKey),
+]);
+
+/** Held only until the message is handed to the MTA, then deleted. */
+export const mailAttachments = pgTable("mail_attachments", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  messageId: uuid("message_id").references(() => mailMessages.id, { onDelete: "cascade" }).notNull(),
+  filename: text("filename").notNull(),
+  contentType: text("content_type"),
+  contentBase64: text("content_base64").notNull(),
+  size: integer("size").notNull(),
+}, (t) => [index("mail_attachments_message_idx").on(t.messageId)]);
+
+export const mailEvents = pgTable("mail_events", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  messageId: uuid("message_id").references(() => mailMessages.id, { onDelete: "cascade" }).notNull(),
+  accountId: uuid("account_id").references(() => accounts.id, { onDelete: "cascade" }).notNull(),
+  // queued | sent | delivered | delivery_delayed | bounced | complained |
+  // opened | clicked | unsubscribed | failed | suppressed
+  type: text("type").notNull(),
+  recipient: text("recipient"),
+  data: jsonb("data").$type<Record<string, unknown>>().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  index("mail_events_message_idx").on(t.messageId, t.createdAt),
+  index("mail_events_account_idx").on(t.accountId, t.createdAt),
+]);
+
+/** Per account: one customer's bounce never silences another customer's mail. */
+export const mailSuppressions = pgTable("mail_suppressions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  accountId: uuid("account_id").references(() => accounts.id, { onDelete: "cascade" }).notNull(),
+  email: text("email").notNull(),                 // lowercased
+  reason: text("reason").notNull(),               // hard_bounce | complaint | unsubscribe | manual
+  sourceMessageId: uuid("source_message_id"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [uniqueIndex("mail_suppressions_idx").on(t.accountId, t.email)]);
+
+export const mailWebhooks = pgTable("mail_webhooks", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  accountId: uuid("account_id").references(() => accounts.id, { onDelete: "cascade" }).notNull(),
+  url: text("url").notNull(),
+  secret: text("secret").notNull(),               // whsec_… — signs every delivery
+  events: text("events").array().notNull(),
+  enabled: boolean("enabled").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("mail_webhooks_account_idx").on(t.accountId)]);
+
+export const mailWebhookDeliveries = pgTable("mail_webhook_deliveries", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  webhookId: uuid("webhook_id").references(() => mailWebhooks.id, { onDelete: "cascade" }).notNull(),
+  accountId: uuid("account_id").references(() => accounts.id, { onDelete: "cascade" }).notNull(),
+  // The exact JSON sent — so every retry is byte-identical and verifiable.
+  payload: text("payload").notNull(),
+  eventType: text("event_type").notNull(),
+  status: text("status").notNull().default("pending"),   // pending | delivered | failed
+  attempts: integer("attempts").notNull().default(0),
+  nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).defaultNow().notNull(),
+  lastStatusCode: integer("last_status_code"),
+  lastError: text("last_error"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+}, (t) => [index("mail_webhook_deliveries_due_idx").on(t.status, t.nextAttemptAt)]);
+
+export const mailAudiences = pgTable("mail_audiences", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  accountId: uuid("account_id").references(() => accounts.id, { onDelete: "cascade" }).notNull(),
+  name: text("name").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("mail_audiences_account_idx").on(t.accountId)]);
+
+export const mailContacts = pgTable("mail_contacts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  audienceId: uuid("audience_id").references(() => mailAudiences.id, { onDelete: "cascade" }).notNull(),
+  accountId: uuid("account_id").references(() => accounts.id, { onDelete: "cascade" }).notNull(),
+  email: text("email").notNull(),                 // lowercased
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  unsubscribed: boolean("unsubscribed").notNull().default(false),
+  unsubscribedAt: timestamp("unsubscribed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [uniqueIndex("mail_contacts_audience_email_idx").on(t.audienceId, t.email)]);
+
+export const mailTemplates = pgTable("mail_templates", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  accountId: uuid("account_id").references(() => accounts.id, { onDelete: "cascade" }).notNull(),
+  name: text("name").notNull(),
+  subject: text("subject").notNull(),
+  html: text("html"),
+  text: text("text"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("mail_templates_account_idx").on(t.accountId)]);
+
+export const mailBroadcasts = pgTable("mail_broadcasts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  accountId: uuid("account_id").references(() => accounts.id, { onDelete: "cascade" }).notNull(),
+  audienceId: uuid("audience_id").references(() => mailAudiences.id, { onDelete: "set null" }),
+  domainId: uuid("domain_id").references(() => mailDomains.id, { onDelete: "set null" }),
+  name: text("name").notNull(),
+  fromAddress: text("from_address").notNull(),
+  replyTo: text("reply_to"),
+  subject: text("subject").notNull(),
+  html: text("html"),
+  text: text("text"),
+  status: text("status").notNull().default("draft"), // draft | queued | sending | sent | cancelled
+  scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
+  startedAt: timestamp("started_at", { withTimezone: true }),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+  recipients: integer("recipients").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("mail_broadcasts_account_idx").on(t.accountId)]);
+
+export const mailInboundRoutes = pgTable("mail_inbound_routes", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  accountId: uuid("account_id").references(() => accounts.id, { onDelete: "cascade" }).notNull(),
+  localPart: text("local_part").notNull(),        // "support", or "*" for catch-all
+  webhookUrl: text("webhook_url").notNull(),
+  secret: text("secret").notNull(),
+  enabled: boolean("enabled").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [uniqueIndex("mail_inbound_routes_idx").on(t.accountId, t.localPart)]);
+
+export const mailInboundMessages = pgTable("mail_inbound_messages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  accountId: uuid("account_id").references(() => accounts.id, { onDelete: "cascade" }).notNull(),
+  routeId: uuid("route_id").references(() => mailInboundRoutes.id, { onDelete: "set null" }),
+  envelopeTo: text("envelope_to").notNull(),
+  fromAddress: text("from_address"),
+  toAddresses: text("to_addresses").array().notNull().default([]),
+  subject: text("subject"),
+  text: text("text"),
+  html: text("html"),                             // untrusted: only ever shown in a sandboxed iframe
+  headers: jsonb("headers").$type<Record<string, string>>().default({}),
+  attachments: jsonb("attachments").$type<{ filename: string; contentType: string; size: number }[]>().default([]),
+  size: integer("size").notNull().default(0),
+  receivedAt: timestamp("received_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("mail_inbound_account_idx").on(t.accountId, t.receivedAt)]);
+
+/** "Get notified" for Coming soon — public, so rate-limited and deduplicated. */
+export const mailWaitlist = pgTable("mail_waitlist", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: text("email").notNull(),
+  accountId: uuid("account_id").references(() => accounts.id, { onDelete: "set null" }),
+  source: text("source"),
+  ipHash: text("ip_hash"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [uniqueIndex("mail_waitlist_email_idx").on(t.email)]);
