@@ -1,4 +1,15 @@
 import type { NextConfig } from "next";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+/**
+ * The static pages served from public/site, in ONE list shared with the
+ * sitemap — so a page can't be routed but missing from search, or listed in
+ * search but 404ing. Generated pages come from deploy/build_pages.py.
+ */
+const STATIC_PAGES: string[] = JSON.parse(
+  readFileSync(join(__dirname, "src/lib/static-pages.json"), "utf8")
+);
 
 const nextConfig: NextConfig = {
   // Same image runs locally and on the VPS; deploy becomes "run it elsewhere".
@@ -17,30 +28,10 @@ const nextConfig: NextConfig = {
       // /login and /signup are deliberately absent: they are React routes
       // now. A rewrite here would win over the App Router and serve the
       // old static form instead.
-      beforeFiles: [
-        { source: "/", destination: "/site/index.html" },
-        { source: "/about", destination: "/site/about.html" },
-        { source: "/blog/ai-disclosure", destination: "/site/blog/ai-disclosure.html" },
-        { source: "/blog/cold-cache", destination: "/site/blog/cold-cache.html" },
-        { source: "/blog/designs-free", destination: "/site/blog/designs-free.html" },
-        { source: "/blog/knowledge-cap", destination: "/site/blog/knowledge-cap.html" },
-        { source: "/blog/refusal-rate", destination: "/site/blog/refusal-rate.html" },
-        { source: "/blog/widget-budget", destination: "/site/blog/widget-budget.html" },
-        { source: "/blog", destination: "/site/blog.html" },
-        { source: "/changelog", destination: "/site/changelog.html" },
-        { source: "/customers", destination: "/site/customers.html" },
-        { source: "/docs/analytics", destination: "/site/docs/analytics.html" },
-        { source: "/docs/install", destination: "/site/docs/install.html" },
-        { source: "/docs/knowledge", destination: "/site/docs/knowledge.html" },
-        { source: "/product/analytics", destination: "/site/product/analytics.html" },
-        { source: "/product/knowledge", destination: "/site/product/knowledge.html" },
-        { source: "/product/widget", destination: "/site/product/widget.html" },
-        { source: "/solutions/docs", destination: "/site/solutions/docs.html" },
-        { source: "/solutions/ecommerce", destination: "/site/solutions/ecommerce.html" },
-        { source: "/solutions/saas", destination: "/site/solutions/saas.html" },
-        { source: "/solutions", destination: "/site/solutions.html" },
-        { source: "/status", destination: "/site/status.html" },
-      ],
+      beforeFiles: STATIC_PAGES.map((path) => ({
+        source: path,
+        destination: path === "/" ? "/site/index.html" : `/site${path}.html`,
+      })),
       afterFiles: [],
       fallback: [],
     };

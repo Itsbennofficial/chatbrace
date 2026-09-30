@@ -53,16 +53,17 @@ export default async function ConversationsPage({
           ) : (
             <>
               <p className="d-note">
-                Questions your chatbots couldn&apos;t answer from their knowledge, newest first.
-                Add the answers to the knowledge base and they stop appearing.
+                Questions your chatbots couldn&apos;t answer from their knowledge, most-asked
+                first. Add the answers to the knowledge base and they stop appearing.
               </p>
               <div className="d-tablewrap">
                 <table className="d-table">
-                  <thead><tr><th>Question</th><th>Chatbot</th><th>Asked</th></tr></thead>
+                  <thead><tr><th>Question</th><th>Times</th><th>Chatbot</th><th>Last asked</th></tr></thead>
                   <tbody>
                     {questions.map((q, i) => (
                       <tr key={i}>
                         <td><Link href={`/dashboard/conversations/${q.conversationId}`}>{q.question}</Link></td>
+                        <td>{q.times}</td>
                         <td>{q.botName}</td>
                         <td style={{ whiteSpace: "nowrap" }}>{when(q.askedAt)}</td>
                       </tr>

@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/chrome/site-footer";
 import { Faq } from "@/components/marketing/faq";
 import { PricingCards } from "@/components/marketing/pricing-cards";
 import { Button } from "@/components/ui/button";
+import { MailWaitlist } from "@/components/marketing/mail-waitlist";
 import { PLANS, SELF_SERVE } from "@/lib/plans";
 import { site } from "@/lib/site";
 
@@ -110,6 +111,49 @@ export default function PricingPage() {
                     <span className="mt-[4px] size-3 shrink-0 text-center text-[10px] text-dimmer">○</span>
                     <span className="text-dimmer">SSO / SAML — on the roadmap, no date promised</span>
                   </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ChatBrace Mail: announced, not sold. No price and — deliberately —
+            no entry in the Product JSON-LD above: an offer with no price is a
+            claim to search engines this page can't back. */}
+        <section className="section hairline-t">
+          <div className="shell">
+            <div className="reveal card relative overflow-hidden p-8 md:p-12">
+              <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+                <div>
+                  <p className="eyebrow">ChatBrace Mail <em className="soon">Coming soon</em></p>
+                  <h2 className="mt-4 text-[clamp(1.6rem,3vw,2.3rem)]">
+                    Email from your own domain.{" "}
+                    <span className="text-dim">In the same account.</span>
+                  </h2>
+                  <p className="prose-body mt-5 text-[14.5px] text-dim">
+                    An email API, broadcasts and inbound mail, opening a few accounts at a
+                    time while our sending reputation builds. Pricing is announced at launch —
+                    nothing on this page will change because of it.
+                  </p>
+                  <MailWaitlist source="pricing" />
+                  <p className="mt-5 text-[12px] text-dimmer">
+                    <a href="/product/mail" className="underline-offset-4 hover:underline">What&apos;s coming, in detail</a>
+                  </p>
+                </div>
+                <ul className="grid content-start gap-x-8 gap-y-3.5 sm:grid-cols-2">
+                  {[
+                    "Email API: idempotent sends, scheduling, attachments, templates",
+                    "Your domain, one DNS record — DKIM signing handled",
+                    "Broadcasts and audiences, one-click unsubscribe",
+                    "Inbound email to your webhook",
+                    "Signed webhooks for every delivery event",
+                    "Suppression lists and analytics kept per account",
+                  ].map((f) => (
+                    <li key={f} className="flex items-start gap-2.5 text-[13.5px] opacity-90">
+                      <span className="mt-[4px] size-3 shrink-0 text-center text-[10px] text-dimmer">○</span>
+                      <span className="text-dim">{f}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
             </div>

@@ -5,6 +5,7 @@ import { CtaBand } from "@/components/marketing/cta-band";
 import { FeatureBlock, type Feature } from "@/components/marketing/feature-block";
 import { KnowledgeVisual, DesignsVisual, InsightsVisual } from "@/components/marketing/feature-visuals";
 import { WidgetPreview } from "@/components/marketing/widget-preview";
+import { Button } from "@/components/ui/button";
 import { Stats } from "@/components/marketing/stats";
 
 export const metadata: Metadata = {
@@ -109,6 +110,28 @@ export default function ProductPage() {
         {features.map((f, i) => (
           <FeatureBlock key={f.title} f={f} index={i} />
         ))}
+
+        {/* Announced, clearly apart from the four steps above — it is not
+            part of the product anyone can buy yet. */}
+        <section className="section hairline-t">
+          <div className="shell">
+            <div className="reveal card p-8 md:p-12">
+              <p className="eyebrow">Coming next <em className="soon">Soon</em></p>
+              <h2 className="mt-4 max-w-2xl text-[clamp(1.6rem,3vw,2.3rem)]">
+                ChatBrace Mail.{" "}
+                <span className="text-dim">Email from your own domain, in the same account.</span>
+              </h2>
+              <p className="prose-body mt-5 max-w-2xl text-[14.5px] text-dim">
+                An email API, broadcasts and inbound mail, with suppression lists and analytics
+                kept separate per account. Opening a few accounts at a time.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button href="/product/mail">See what&apos;s coming</Button>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <CtaBand />
       </main>
       <SiteFooter />

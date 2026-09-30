@@ -110,6 +110,26 @@ describe("unanswered questions", () => {
     assert.deepEqual(qs.map((q) => q.question), ["Do you ship to Mars?"]);
   });
 
+  test("ranked by how often they're asked; case, spacing and punctuation don't split a question", async () => {
+    const { accountId, conversation } = await setup("rank");
+    const fb = "I don't have that in my notes.";
+    const t = Date.now();
+    const turn = (q, i) => [
+      { conversationId: conversation.id, role: "user", content: q, createdAt: new Date(t + i * 10) },
+      { conversationId: conversation.id, role: "assistant", content: fb, createdAt: new Date(t + i * 10 + 1) },
+    ];
+    await db.insert(s.messages).values([
+      ...turn("Do you have a store in Nairobi?", 0),
+      ...turn("Do you price-match?", 1),
+      ...turn("do you have a store  in nairobi", 2),
+      ...turn("Do you have a store in Nairobi??", 3),
+    ]);
+    const qs = await convs.unansweredQuestions(accountId);
+    assert.equal(qs[0].times, 3);
+    assert.match(qs[0].question, /nairobi/i);
+    assert.equal(qs[1].times, 1);
+  });
+
   test("another account's conversations never appear", async () => {
     const a = await setup("iso-a");
     const b = await setup("iso-b");

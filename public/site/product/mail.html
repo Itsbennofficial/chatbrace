@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mail — ChatBrace</title>
+<meta name="description" content="An email API, broadcasts and inbound mail from your own domain, built into ChatBrace. Coming soon.">
+<meta name="theme-color" content="#040404">
+<meta property="og:title" content="Mail — ChatBrace">
+<meta property="og:description" content="An email API, broadcasts and inbound mail from your own domain, built into ChatBrace. Coming soon.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/img/arena.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 40'%3E%3Cg fill='%23ee421b' transform='skewX(-20)'%3E%3Crect x='16' y='14' width='9' height='24' rx='4.5'/%3E%3Crect x='29' y='2' width='9' height='36' rx='4.5'/%3E%3Crect x='42' y='9' width='9' height='29' rx='4.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="/site/assets/fonts/inter-tight-latin.woff2" crossorigin>
+<link rel="stylesheet" href="/site/assets/css/fonts.css">
+<link rel="preload" as="image" href="/site/assets/img/arena-sm.webp">
+<link rel="stylesheet" href="/site/assets/css/style.css">
+  <link rel="stylesheet" href="/site/assets/css/pages.css">
+  <link rel="canonical" href="https://chatbrace.com/product/mail">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 56 40"><g fill="currentColor" transform="skewX(-20)"><rect x="16" y="14" width="9" height="24" rx="4.5"/><rect x="29" y="2" width="9" height="36" rx="4.5"/><rect x="42" y="9" width="9" height="29" rx="4.5"/></g></symbol>
+  <symbol id="arrow-ur" viewBox="0 0 16 16"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="arrow-r" viewBox="0 0 16 16"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="arrow-l" viewBox="0 0 16 16"><path d="M13.5 8h-11M7 3.5 2.5 8 7 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="arrow-dl" viewBox="0 0 16 16"><path d="M12 4 4 12M4 5.5V12h6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="plus" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="close" viewBox="0 0 16 16"><path d="m3 3 10 10M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+<header class="nav" id="nav">
+  <a class="logo nav__logo" href="/" aria-label="ChatBrace home"><svg aria-hidden="true"><use href="#mark"/></svg>ChatBrace</a>
+
+  <nav aria-label="Primary">
+    <ul class="nav__links">
+      <li>
+        <a class="nav__link" href="/product"><span class="roll" data-roll>Products</span></a>
+        <div class="dropdown">
+          <a href="/product/knowledge"><span class="dd-ico"><svg><use href="#mark"/></svg></span><strong>Knowledge</strong><span class="small">Paste your docs and policies; answers come straight from them</span></a>
+          <a href="/chatbox-designs"><span class="dd-ico"><svg><use href="#arrow-ur"/></svg></span><strong>Designs</strong><span class="small">Twenty-four chatbox designs, free on every plan</span></a>
+          <a href="/product/widget"><span class="dd-ico"><svg><use href="#plus"/></svg></span><strong>Widget</strong><span class="small">One script tag, 3.9kb gzipped, isolated in a shadow root</span></a>
+          <a href="/product/analytics"><span class="dd-ico"><svg><use href="#arrow-r"/></svg></span><strong>Insights</strong><span class="small">Every unanswered question, ranked by how often it is asked</span></a>
+          <a href="/product/mail"><span class="dd-ico"><svg><use href="#arrow-dl"/></svg></span><strong>Mail <em class="soon">Soon</em></strong><span class="small">Email API, broadcasts and inbound mail, from your own domain</span></a>
+        </div>
+      </li>
+      <li>
+        <a class="nav__link" href="/solutions"><span class="roll" data-roll>Solutions</span></a>
+        <div class="dropdown">
+          <a href="/solutions/ecommerce"><span class="dd-ico"><svg><use href="#arrow-r"/></svg></span><strong>Ecommerce</strong><span class="small">Shipping, returns and sizing, answered before the ticket</span></a>
+          <a href="/solutions/saas"><span class="dd-ico"><svg><use href="#arrow-r"/></svg></span><strong>SaaS &amp; apps</strong><span class="small">Deflect the repeat questions your docs already answer</span></a>
+          <a href="/solutions/docs"><span class="dd-ico"><svg><use href="#arrow-r"/></svg></span><strong>Docs &amp; help centres</strong><span class="small">A search box that answers instead of listing links</span></a>
+        </div>
+      </li>
+      <li>
+        <a class="nav__link" href="/pricing"><span class="roll" data-roll>Pricing</span></a>
+      </li>
+      <li>
+        <a class="nav__link" href="/docs"><span class="roll" data-roll>Docs</span></a>
+        <div class="dropdown">
+          <a href="/docs/install"><span class="dd-ico"><svg><use href="#arrow-r"/></svg></span><strong>Install</strong><span class="small">One script tag, then lock it to your domains</span></a>
+          <a href="/docs/knowledge"><span class="dd-ico"><svg><use href="#arrow-r"/></svg></span><strong>Knowledge</strong><span class="small">What to paste, how much, and why the cap is a feature</span></a>
+          <a href="/docs/analytics"><span class="dd-ico"><svg><use href="#arrow-r"/></svg></span><strong>Data &amp; privacy</strong><span class="small">What is recorded, where it lives, how to delete it</span></a>
+        </div>
+      </li>
+      <li>
+        <a class="nav__link" href="/blog"><span class="roll" data-roll>Resources</span></a>
+        <div class="dropdown">
+          <a href="/blog"><span class="dd-ico"><svg><use href="#arrow-r"/></svg></span><strong>Blog</strong><span class="small">Engineering notes and product decisions</span></a>
+          <a href="/changelog"><span class="dd-ico"><svg><use href="#arrow-r"/></svg></span><strong>Changelog</strong><span class="small">What shipped, changed and got removed</span></a>
+          <a href="/customers"><span class="dd-ico"><svg><use href="#arrow-r"/></svg></span><strong>Customers</strong><span class="small">Who is using it, and why that page is honest</span></a>
+          <a href="/status"><span class="dd-ico"><svg><use href="#arrow-r"/></svg></span><strong>Status</strong><span class="small">Live uptime for every part of ChatBrace</span></a>
+        </div>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="nav__right">
+    <a class="btn btn--ghost nav__demo" href="/signup"><span class="roll" data-roll>Start free</span></a>
+    <a class="btn" href="/login"><span class="roll" data-roll>Log in</span></a>
+    <button class="nav__menu" type="button" aria-controls="menu" aria-expanded="false" aria-label="Open menu">
+      <svg class="i-menu" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <svg class="i-close" aria-hidden="true"><use href="#close"/></svg>
+    </button>
+  </div>
+</header>
+<div class="menu" id="menu" inert>
+    <div class="wrap">
+      <div class="menu__grid">
+      <div class="menu__group"><h3>Products</h3><ul><li><a href="/product/knowledge">Knowledge</a></li><li><a href="/chatbox-designs">Designs</a></li><li><a href="/product/widget">Widget</a></li><li><a href="/product/analytics">Insights</a></li><li><a href="/product/mail">Mail <em class="soon">Soon</em></a></li></ul></div>
+      <div class="menu__group"><h3>Solutions</h3><ul><li><a href="/solutions/ecommerce">Ecommerce</a></li><li><a href="/solutions/saas">SaaS &amp; apps</a></li><li><a href="/solutions/docs">Docs &amp; help centres</a></li></ul></div>
+      <div class="menu__group"><h3>Pricing</h3><ul><li><a href="/pricing">Pricing</a></li></ul></div>
+      <div class="menu__group"><h3>Docs</h3><ul><li><a href="/docs/install">Install</a></li><li><a href="/docs/knowledge">Knowledge</a></li><li><a href="/docs/analytics">Data &amp; privacy</a></li></ul></div>
+      <div class="menu__group"><h3>Resources</h3><ul><li><a href="/blog">Blog</a></li><li><a href="/changelog">Changelog</a></li><li><a href="/customers">Customers</a></li><li><a href="/status">Status</a></li></ul></div>
+      </div>
+      <div class="menu__foot">
+        <a class="btn btn--lg" href="/signup">Start free</a>
+        <a class="btn btn--ghost btn--lg" href="/login">Log in</a>
+      </div>
+    </div>
+  </div>
+  
+<main id="main">
+<section class="section ph">
+  <div class="wrap">
+    <p class="eyebrow rv">Product · Mail <em class="soon">Coming soon</em></p>
+    <h1 class="h1 display rv">Email from your own domain, built into ChatBrace.</h1>
+    <p class="lead muted rv">An email API, broadcasts and inbound mail, with suppression lists and analytics kept separate for every account. We’re opening it a few accounts at a time while our sending reputation builds — that care is what keeps mail out of spam folders.</p>
+    <div class="ph__cta"><a class="btn btn--lg" href="#notify">Get notified</a></div>
+    <p class="small muted ph__note">Not open yet · No pricing until launch</p>
+  </div>
+</section><section class="section"><div class="wrap"><h2 class="h2 rv">What’s coming</h2><div class="p-grid p-grid--3">
+<article class="p-card rv" style="--i:0">
+  <p class="eyebrow">Coming soon</p>
+  <h3 class="h5">Email API</h3>
+  <p class="small muted">Send transactional email with one POST. Idempotency keys make retries safe, scheduling holds a message until a time you choose, and templates take variables — escaped, so a customer’s name is never markup.</p>
+  
+</article>
+<article class="p-card rv" style="--i:1">
+  <p class="eyebrow">Coming soon</p>
+  <h3 class="h5">Your domain, one record</h3>
+  <p class="small muted">Publish a single DKIM record and every message is signed as you. Your SPF stays untouched, and DMARC aligns through the signature. Your key is encrypted at rest.</p>
+  
+</article>
+<article class="p-card rv" style="--i:2">
+  <p class="eyebrow">Coming soon</p>
+  <h3 class="h5">Broadcasts & audiences</h3>
+  <p class="small muted">Contacts, audiences with CSV import, and broadcasts personalised per recipient. Every message carries one-click unsubscribe (RFC 8058), and re-importing a contact never re-subscribes them.</p>
+  
+</article>
+<article class="p-card rv" style="--i:3">
+  <p class="eyebrow">Coming soon</p>
+  <h3 class="h5">Inbound email</h3>
+  <p class="small muted">Your own receiving address. Mail sent to it arrives at your webhook as JSON, attachments included — support inboxes, reply handling, anything that starts with an email.</p>
+  
+</article>
+<article class="p-card rv" style="--i:4">
+  <p class="eyebrow">Coming soon</p>
+  <h3 class="h5">Signed webhooks</h3>
+  <p class="small muted">Delivered, bounced, complained, opened, clicked, unsubscribed. Signed in the standard Svix format, so existing libraries verify them, and retried for a day if you’re down.</p>
+  
+</article>
+<article class="p-card rv" style="--i:5">
+  <p class="eyebrow">Coming soon</p>
+  <h3 class="h5">Isolated per account</h3>
+  <p class="small muted">Your suppression list, analytics and webhooks are yours alone. Another customer’s bounces and complaints never touch your list — the separation platforms that send for their customers need.</p>
+  
+</article>
+</div></div></section><section class="section"><div class="wrap"><h2 class="h2 rv">How it will work</h2><ol class="p-steps">
+<li class="p-step rv" style="--i:1">
+  <span class="p-step__n mono">01</span>
+  <div class="p-step__body">
+    <h3 class="h5">Add your domain</h3>
+    <p class="small muted">Enter it in the dashboard and publish the one DKIM record it shows you. We check DNS and tell you the moment it passes.</p>
+    <pre class="p-code"><code>cb202610._domainkey.yourdomain.com
+TXT  "v=DKIM1; k=rsa; p=MIIBIjANBgkq…"</code></pre>
+  </div>
+</li>
+<li class="p-step rv" style="--i:2">
+  <span class="p-step__n mono">02</span>
+  <div class="p-step__body">
+    <h3 class="h5">Send with one request</h3>
+    <p class="small muted">An API key, a POST, and the message is queued in milliseconds. Retries with the same Idempotency-Key never send twice.</p>
+    <pre class="p-code"><code>curl -X POST https://chatbrace.com/api/mail/v1/emails \
+  -H "Authorization: Bearer cbm_…" \
+  -H "Idempotency-Key: order-1042" \
+  -d '{"from":"hello@yourdomain.com","to":"ada@example.com",
+       "subject":"Your receipt","html":"&lt;p&gt;Thanks!&lt;/p&gt;"}'</code></pre>
+  </div>
+</li>
+<li class="p-step rv" style="--i:3">
+  <span class="p-step__n mono">03</span>
+  <div class="p-step__body">
+    <h3 class="h5">Hear what happened</h3>
+    <p class="small muted">Delivery, bounces and complaints arrive at your webhook, signed. Hard bounces and complaints are suppressed automatically, so you never mail a dead address twice.</p>
+    
+  </div>
+</li>
+</ol></div></section><section class="section"><div class="wrap">
+  <h2 class="h2 rv">Be first in</h2>
+  <p class="lead muted rv">Early access opens account by account. Leave your email and we’ll write when it’s your turn — nothing else.</p>
+  <form class="wl rv" id="notify" novalidate>
+  <label class="field"><span class="field__l">Work email</span>
+    <input class="field__i" type="email" name="email" autocomplete="email" placeholder="ada@company.com" required></label>
+  <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button class="btn btn--lg" type="submit">Get notified</button>
+  <p class="small muted wl__msg" role="status" aria-live="polite"></p>
+</form>
+<script>
+(function () {
+  var f = document.getElementById("notify"); if (!f) return;
+  var msg = f.querySelector(".wl__msg"), btn = f.querySelector("button");
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = f.email.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "Enter a valid email address."; return; }
+    btn.disabled = true; msg.textContent = "";
+    fetch("/api/mail/waitlist", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, website: f.website.value, source: "product-mail" }) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (x.ok) { f.innerHTML = '<p class="lead">You\u2019re on the list. We\u2019ll email you when Mail opens to you.</p>'; }
+        else { msg.textContent = (x.d && x.d.error) || "That didn\u2019t work. Try again."; btn.disabled = false; }
+      })
+      .catch(function () { msg.textContent = "Couldn\u2019t reach the server. Try again."; btn.disabled = false; });
+  });
+})();
+</script>
+</div></section>
+</main>
+<footer class="footer" id="contact">
+    <div class="wrap">
+      <div class="footer__cols">
+        <div><h3>Product</h3><ul><li><a href="/product">Overview</a></li><li><a href="/product/knowledge">Knowledge</a></li><li><a href="/product/widget">Widget</a></li><li><a href="/product/analytics">Insights</a></li><li><a href="/product/mail">Mail <em class="soon">Soon</em></a></li><li><a href="/pricing">Pricing</a></li></ul></div>
+        <div><h3>Solutions</h3><ul><li><a href="/solutions">All solutions</a></li><li><a href="/solutions/ecommerce">Ecommerce</a></li><li><a href="/solutions/saas">SaaS &amp; apps</a></li><li><a href="/solutions/docs">Docs &amp; help centres</a></li><li><a href="/chatbox-designs">Design gallery</a></li></ul></div>
+        <div><h3>Resources</h3><ul><li><a href="/docs">Documentation</a></li><li><a href="/docs/install">Install guide</a></li><li><a href="/blog">Blog</a></li><li><a href="/changelog">Changelog</a></li><li><a href="/status">Status</a></li></ul></div>
+        <div><h3>Company</h3><ul><li><a href="/about">About</a></li><li><a href="/customers">Customers</a></li><li><a href="/contact">Talk to us</a></li><li><a href="/legal/dpa">DPA</a></li><li><a href="/legal/licence">Design licence</a></li></ul></div>
+      </div>
+      <div class="footer__mid">
+        <a class="logo footer__mark" href="/" aria-label="ChatBrace home"><svg aria-hidden="true"><use href="#mark"/></svg>ChatBrace</a>
+        <div class="socials">
+          <a href="https://x.com" aria-label="ChatBrace on X" rel="noreferrer" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg></a>
+          <a href="https://linkedin.com" aria-label="ChatBrace on LinkedIn" rel="noreferrer" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.5h.1c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.9h-4v-11Z"/></svg></a>
+          <a href="https://github.com" aria-label="ChatBrace on GitHub" rel="noreferrer" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+        </div>
+      </div>
+      <div class="footer__legal">
+        <a href="/legal/privacy">Privacy policy</a><a href="/legal/terms">Terms &amp; conditions</a><a href="/legal/dpa">DPA</a><a href="/legal/sub-processors">Sub-processors</a>
+        <span>© 2026 ChatBrace · EU-hosted</span>
+      </div>
+    </div>
+  </footer>
+<script src="/site/assets/js/main.js" defer></script>
+</body>
+</html>

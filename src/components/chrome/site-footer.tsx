@@ -17,7 +17,9 @@ export function SiteFooter() {
               <h3>{c.title}</h3>
               <ul>
                 {c.links.map((l) => (
-                  <li key={l.href + l.label}><Link href={l.href}>{l.label}</Link></li>
+                  <li key={l.href + l.label}>
+                    <Link href={l.href}>{l.label}{"soon" in l && l.soon && <em className="soon">Soon</em>}</Link>
+                  </li>
                 ))}
               </ul>
             </div>

@@ -51,36 +51,51 @@ export async function getConversation(accountId: string, id: string) {
 }
 
 /**
- * The actionable list: questions whose answer was the fallback — i.e. what
- * to add to the knowledge base next. The prompt tells the model to reply
- * with the fallback EXACTLY when it doesn't know, which is what makes an
- * exact match a reliable signal.
+ * The actionable list: questions whose answer was the fallback — what to add
+ * to the knowledge base next — RANKED BY HOW OFTEN THEY ARE ASKED, as the
+ * product page promises. The same question in different case, spacing or
+ * trailing punctuation counts as one.
+ *
+ * The prompt tells the model to reply with the fallback EXACTLY when it
+ * doesn't know, which is what makes an exact match a reliable signal.
  */
 export async function unansweredQuestions(accountId: string, limit = 100) {
   const rows = await db.execute<{
-    question: string; asked_at: string; conversation_id: string; bot_name: string;
+    question: string; times: number; last_asked: string; conversation_id: string; bot_name: string;
   }>(sql`
-    select q.content as question, q.created_at as asked_at,
-           q.conversation_id, b.name as bot_name
-      from (
-        select m.conversation_id, m.role, m.content, m.created_at,
-               lead(m.content) over (
-                 partition by m.conversation_id order by m.created_at, m.role desc
-               ) as reply
-          from messages m
-          join conversations c on c.id = m.conversation_id
-         where c.account_id = ${accountId}
-      ) q
-      join conversations c on c.id = q.conversation_id
-      join chatbots b on b.id = c.chatbot_id
-     where q.role = 'user'
-       and btrim(q.reply) = btrim(b.fallback_message)
-     order by q.created_at desc
+    with asked as (
+      select q.content, q.created_at, q.conversation_id, b.name as bot_name,
+             -- POSIX classes, not \\s: inside this JS template literal a lone
+             -- backslash-s is silently read as the letter "s".
+             regexp_replace(lower(regexp_replace(btrim(q.content), '[[:space:]]+', ' ', 'g')), '[?!.[:space:]]+$', '') as norm
+        from (
+          select m.conversation_id, m.role, m.content, m.created_at,
+                 lead(m.content) over (
+                   partition by m.conversation_id order by m.created_at, m.role desc
+                 ) as reply
+            from messages m
+            join conversations c on c.id = m.conversation_id
+           where c.account_id = ${accountId}
+        ) q
+        join conversations c on c.id = q.conversation_id
+        join chatbots b on b.id = c.chatbot_id
+       where q.role = 'user'
+         and btrim(q.reply) = btrim(b.fallback_message)
+    )
+    select (array_agg(content order by created_at desc))[1]          as question,
+           count(*)::int                                            as times,
+           max(created_at)                                          as last_asked,
+           (array_agg(conversation_id order by created_at desc))[1] as conversation_id,
+           (array_agg(bot_name order by created_at desc))[1]        as bot_name
+      from asked
+     group by norm
+     order by times desc, last_asked desc
      limit ${limit}
   `);
   return rows.map((r) => ({
     question: r.question,
-    askedAt: new Date(r.asked_at),
+    times: Number(r.times),
+    askedAt: new Date(r.last_asked),
     conversationId: r.conversation_id,
     botName: r.bot_name,
   }));

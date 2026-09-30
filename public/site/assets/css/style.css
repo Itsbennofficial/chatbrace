@@ -819,3 +819,24 @@ body.menu-open { overflow: hidden; }
   .rv { opacity: 1; transform: none; }
   html { scroll-behavior: auto; }
 }
+
+/* "Soon" badge for services announced but not yet open (ChatBrace Mail).
+   Lives here, not pages.css, because the homepage loads only this file. */
+.soon {
+  font-style: normal;
+  font-family: var(--font-mono);
+  /* Relative to its context, but never unreadably small (the footer and
+     dropdown would otherwise give ~9px) nor shouting in the big mobile menu. */
+  font-size: clamp(10px, .62em, 12px);
+  font-weight: 500;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--accent-soft);
+  background: var(--accent-deep);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  padding: .12em .5em;
+  border-radius: 999px;
+  margin-left: .5em;
+  vertical-align: .15em;
+  white-space: nowrap;
+}

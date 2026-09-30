@@ -27,6 +27,13 @@
           "icon": "arrow-r",
           "title": "Insights",
           "blurb": "Every unanswered question, ranked by how often it is asked"
+        },
+        {
+          "href": "/product/mail",
+          "icon": "arrow-dl",
+          "title": "Mail",
+          "blurb": "Email API, broadcasts and inbound mail, from your own domain",
+          "soon": true
         }
       ]
     },
@@ -133,6 +140,11 @@
         {
           "href": "/product/analytics",
           "label": "Insights"
+        },
+        {
+          "href": "/product/mail",
+          "label": "Mail",
+          "soon": true
         },
         {
           "href": "/pricing",

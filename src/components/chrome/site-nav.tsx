@@ -49,7 +49,7 @@ export function SiteNav() {
                     {g.items.map((i) => (
                       <Link key={i.href + i.title} href={i.href}>
                         <span className="dd-ico"><svg><use href={`#${i.icon}`} /></svg></span>
-                        <strong>{i.title}</strong>
+                        <strong>{i.title}{"soon" in i && i.soon && <em className="soon">Soon</em>}</strong>
                         <span className="small">{i.blurb}</span>
                       </Link>
                     ))}
@@ -89,7 +89,9 @@ export function SiteNav() {
                 <ul>
                   {(g.items.length ? g.items : [{ href: g.href, title: g.label }]).map((i) => (
                     <li key={i.href + i.title}>
-                      <Link href={i.href} onClick={() => setOpen(false)}>{i.title}</Link>
+                      <Link href={i.href} onClick={() => setOpen(false)}>
+                        {i.title}{"soon" in i && i.soon && <em className="soon">Soon</em>}
+                      </Link>
                     </li>
                   ))}
                 </ul>

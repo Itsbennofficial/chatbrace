@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { themes } from "@/lib/themes";
 import { site } from "@/lib/site";
+import staticPages from "@/lib/static-pages.json";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -25,6 +26,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: r.freq,
       priority: r.priority,
     })),
+    // The static marketing pages, from the same list the router uses.
+    ...staticPages
+      .filter((p) => p !== "/" && !staticRoutes.some((r) => r.path === p))
+      .map((p) => ({
+        url: `${site.url}${p}`,
+        lastModified: now,
+        changeFrequency: "monthly" as const,
+        priority: p.startsWith("/product") || p.startsWith("/solutions") ? 0.7 : 0.5,
+      })),
     // Generated from the registry, so a new design is in the sitemap
     // the moment it is in the code. No list to remember to update.
     ...themes.map((t) => ({
