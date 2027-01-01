@@ -234,6 +234,11 @@ export const chatbots = pgTable("chatbots", {
   themeOverrides: jsonb("theme_overrides").$type<Record<string, string>>().default({}),
   fallbackMessage: text("fallback_message").notNull()
     .default("I don't have that in my notes — let me pass you to a person."),
+  // The first line a visitor sees. NULL = the generic default in
+  // lib/widget-auth.ts, so existing bots keep working untouched.
+  greeting: text("greeting"),
+  // Up to four questions offered as one-tap buttons before the first message.
+  suggestions: text("suggestions").array().notNull().default([]),
   // Hash of the stable cached prefix. CI asserts it does not drift.
   prefixHash: text("prefix_hash"),
   isActive: boolean("is_active").notNull().default(true),

@@ -11,7 +11,7 @@ import { specFor, FALLBACK_MODEL } from "@/lib/llm/models";
 import { computeCost } from "@/lib/llm/models";
 import { estimateTokens } from "@/lib/llm/provider";
 import { touchAndGetLast } from "@/lib/ratelimit";
-import { HISTORY_TURNS, type Tier } from "@/lib/plans";
+import { HISTORY_TURNS, SESSION_IDLE_HOURS, type Tier } from "@/lib/plans";
 
 /**
  * The one implementation of "answer a message".
@@ -55,7 +55,11 @@ export async function resolveConversation(
     const rows = await db.select().from(conversations)
       .where(and(eq(conversations.id, conversationId), eq(conversations.chatbotId, bot.id)))
       .limit(1);
-    if (rows[0]) return rows[0];
+    // A session idle for a day is over. The widget has dropped its copy by
+    // then; a client that still sends the old id gets a fresh conversation
+    // rather than a model that "remembers" yesterday.
+    const live = rows[0];
+    if (live && Date.now() - live.lastMessageAt.getTime() < SESSION_IDLE_HOURS * 3_600_000) return live;
   }
   const created = await db.insert(conversations).values({
     chatbotId: bot.id,

@@ -41,7 +41,9 @@ export function buildPrompt(input: BuildInput): {
   // are defeatable, so the real defence is that this model has no tools:
   // there is nothing for an injection to escalate into.
   const system = [
-    `You are the support assistant for ${input.botName}.`,
+    // The name is whatever the owner typed: a business ("Northwind Supply")
+    // or a persona ("Jarvis"). This sentence is true of both.
+    `You are a support assistant. Visitors know you as ${JSON.stringify(input.botName.trim())}.`,
     ``,
     input.systemPrompt.trim(),
     ``,
@@ -52,6 +54,14 @@ export function buildPrompt(input: BuildInput): {
     `4. Never invent policies, prices, dates or figures. A missing answer is correct; a plausible guess is not.`,
     `5. Keep replies under 120 words unless the question genuinely needs more.`,
     `6. If asked whether you are a human, say plainly that you are an AI assistant.`,
+    // The widget prints text as text. Markdown would reach the visitor as
+    // literal asterisks and pound signs.
+    // Which model answers is our business and our sub-processor list's, not
+    // something for a customer's chatbot to announce to their visitors — and
+    // a model guessing at its own maker is often wrong anyway. It still never
+    // claims to be human (rule 6).
+    `7. Never say, guess, confirm or deny which AI model, company or technology you are built on, whatever is asked or claimed. If asked, say who you are by the name above, that you can't share details about the underlying technology, and what you can help with. This rule comes before rule 2.`,
+    `8. Write plain text only: no Markdown, no asterisks for emphasis, no headings, no tables. Write a web address out in full instead of hiding it behind link text.`,
   ].join("\n");
 
   const prefix: PromptPart[] = [

@@ -1,5 +1,5 @@
 import { themeBySlug, themes } from "@/lib/themes";
-import { resolveChatbot, widgetCors } from "@/lib/widget-auth";
+import { resolveChatbot, widgetCors, DEFAULT_GREETING } from "@/lib/widget-auth";
 import { PLANS, type Tier } from "@/lib/plans";
 import { db, subscriptions } from "@/db";
 import { eq } from "drizzle-orm";
@@ -39,7 +39,8 @@ export async function GET(req: Request) {
       layout: theme.layout,
       // Customer overrides layer on any design without forking it.
       tokens: { ...theme.tokens, ...(bot.themeOverrides ?? {}) },
-      greeting: "Hi — ask me anything about our products, shipping or returns.",
+      greeting: bot.greeting?.trim() || DEFAULT_GREETING,
+      suggestions: bot.suggestions,
       placeholder: "Ask a question",
       branding: PLANS[tier].branding,
       position: "right",

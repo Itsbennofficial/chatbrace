@@ -5,7 +5,7 @@
  */
 const stats = [
   { value: "20+", label: "chatbox designs", note: "every one free to use" },
-  { value: "14kb", label: "widget, gzipped", note: "CI fails the build above 15" },
+  { value: "<8kb", label: "widget, gzipped", note: "CI fails the build above 15" },
   { value: "31", label: "languages", note: "detected per visitor" },
   { value: "~4 min", label: "to first answer", note: "paste, preview, embed" },
 ];

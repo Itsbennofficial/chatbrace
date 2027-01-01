@@ -121,7 +121,7 @@ const items: Item[] = [
   { top: "18%", right: "17%", rotate: 0,  delay: 0.2,  depth: 1.7,
     el: <OrbButton dir="sw" /> },
   { top: "74%", right: "19%", rotate: 0,  delay: 0.5,  depth: 1.0,
-    el: <StatPill value="3.9kb" label="gzipped" tone="#7dd3fc" /> },
+    el: <StatPill value="<8kb" label="gzipped" tone="#7dd3fc" /> },
 ];
 
 export function HeroConstellation() {

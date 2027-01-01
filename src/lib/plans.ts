@@ -28,6 +28,9 @@ export type Plan = {
 export const OVERAGE_PER_1K_CENTS = 400;
 export const HISTORY_TURNS = 6;
 export const MAX_MESSAGE_CHARS = 500;
+/** A visitor's chat session ends after this long without a message. The
+ *  widget forgets its copy on the same clock (TTL in widget/src/widget.ts). */
+export const SESSION_IDLE_HOURS = 24;
 
 export const PLANS: Record<Tier, Plan> = {
   trial: {

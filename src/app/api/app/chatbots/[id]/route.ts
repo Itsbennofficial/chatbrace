@@ -23,6 +23,9 @@ const Patch = z.object({
   name: z.string().trim().min(1).max(80).optional(),
   systemPrompt: z.string().max(4000).optional(),
   fallbackMessage: z.string().trim().min(1).max(400).optional(),
+  // Empty clears it back to the default greeting.
+  greeting: z.string().trim().max(200).optional(),
+  suggestions: z.array(z.string().trim().max(80)).max(4).optional(),
   themeSlug: z.string().max(60).optional(),
   themeOverrides: z.record(z.string(), z.string()).optional(),
   allowedOrigins: z.array(z.string().max(200)).max(20).optional(),
@@ -45,6 +48,8 @@ export const PATCH = appRoute<P>(async ({ session, req, params }) => {
     ...(d.name !== undefined && { name: d.name }),
     ...(d.systemPrompt !== undefined && { systemPrompt: d.systemPrompt }),
     ...(d.fallbackMessage !== undefined && { fallbackMessage: d.fallbackMessage }),
+    ...(d.greeting !== undefined && { greeting: d.greeting || null }),
+    ...(d.suggestions !== undefined && { suggestions: d.suggestions.filter(Boolean) }),
     // Theme selection carries NO entitlement check. Every design works on
     // every tier including the trial; only the source is gated. Adding a
     // check back here is how "my widget changed after I cancelled" starts.

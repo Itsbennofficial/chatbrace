@@ -42,7 +42,7 @@ export default async function BotPage({ params }: { params: Promise<{ id: string
           <BotSettings
             bot={{
               id: bot.id, name: bot.name, systemPrompt: bot.systemPrompt,
-              fallbackMessage: bot.fallbackMessage, themeSlug: bot.themeSlug,
+              fallbackMessage: bot.fallbackMessage, greeting: bot.greeting ?? "", suggestions: bot.suggestions, themeSlug: bot.themeSlug,
               allowedOrigins: bot.allowedOrigins, widgetKey: bot.widgetKey,
               isActive: bot.isActive,
             }}

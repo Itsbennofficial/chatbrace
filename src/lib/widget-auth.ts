@@ -1,6 +1,10 @@
 import { eq } from "drizzle-orm";
 import { db, chatbots } from "@/db";
 
+/** Shown when a chatbot has no greeting of its own. Says nothing about what
+ *  the business sells, because we don't know. */
+export const DEFAULT_GREETING = "Hi — ask me anything and I'll answer from what I know.";
+
 /**
  * The widget key is PUBLIC BY DESIGN — a scope, not a secret. It appears
  * in the customer's page source and always will. Defence is origin

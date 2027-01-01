@@ -10,7 +10,7 @@ export const faqData = [
   },
   {
     q: "Will it slow my site down?",
-    a: "The widget is 14kb gzipped and loads after your page is interactive, so it never competes with your own content. Our CI fails the build if it ever crosses 15kb. It renders inside a Shadow DOM, so it cannot inherit or leak styles.",
+    a: "The widget is under 8kb gzipped and loads after your page is interactive, so it never competes with your own content. Our CI fails the build if it ever crosses 15kb. It renders inside a Shadow DOM, so it cannot inherit or leak styles.",
   },
   {
     q: "Are the designs locked behind a plan?",

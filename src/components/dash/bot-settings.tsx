@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Bot = {
-  id: string; name: string; systemPrompt: string; fallbackMessage: string;
+  id: string; name: string; systemPrompt: string; fallbackMessage: string; greeting: string; suggestions: string[];
   themeSlug: string; allowedOrigins: string[]; widgetKey: string; isActive: boolean;
 };
 
@@ -15,6 +15,8 @@ export function BotSettings({
   const [name, setName] = useState(bot.name);
   const [systemPrompt, setSystemPrompt] = useState(bot.systemPrompt);
   const [fallbackMessage, setFallback] = useState(bot.fallbackMessage);
+  const [greeting, setGreeting] = useState(bot.greeting);
+  const [suggestions, setSuggestions] = useState(bot.suggestions.join("\n"));
   const [themeSlug, setTheme] = useState(bot.themeSlug);
   const [origins, setOrigins] = useState(bot.allowedOrigins.join("\n"));
   const [saved, setSaved] = useState(false);
@@ -28,7 +30,8 @@ export function BotSettings({
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        name, systemPrompt, fallbackMessage, themeSlug,
+        name, systemPrompt, fallbackMessage, greeting, themeSlug,
+        suggestions: suggestions.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 4),
         allowedOrigins: origins.split("\n").map((s) => s.trim()).filter(Boolean),
       }),
     });
@@ -57,6 +60,26 @@ export function BotSettings({
           onChange={(e) => setSystemPrompt(e.target.value)}
         />
       </label>
+
+      <label className="field">
+        <span className="field__l">How it greets a visitor</span>
+        <input className="field__i" value={greeting} maxLength={200}
+          placeholder="Hi — ask me anything and I'll answer from what I know."
+          onChange={(e) => setGreeting(e.target.value)} />
+      </label>
+
+      <label className="field">
+        <span className="field__l">Suggested questions</span>
+        <textarea
+          className="d-ta" value={suggestions} rows={4}
+          placeholder={"What does delivery cost?\nHow do I return an item?"}
+          onChange={(e) => setSuggestions(e.target.value)}
+        />
+      </label>
+      <p className="d-note">
+        One per line, up to four. Visitors see them as buttons under the greeting
+        and can tap one instead of typing.
+      </p>
 
       <label className="field">
         <span className="field__l">What it says when it doesn&apos;t know</span>

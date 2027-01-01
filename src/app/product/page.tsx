@@ -39,7 +39,7 @@ const features: Feature[] = [
     bullets: [
       "Corner bubble, mobile sheet, docked panel, inline embed",
       "Shadow DOM isolation from the host page's CSS",
-      "3.9kb gzipped — a quarter of our own 15kb budget",
+      "Under 8kb gzipped — about half of our own 15kb budget",
       "CSS-driven motion, no animation library in the embed",
     ],
     href: "/chatbox-designs",

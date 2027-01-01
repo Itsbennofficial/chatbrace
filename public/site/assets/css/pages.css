@@ -61,7 +61,23 @@ a.p-card:hover { transform: translateY(-3px); }
 /* ---------- docs ---------- */
 .doc-wrap { display: grid; gap: var(--sp-2xl); }
 @media (min-width: 64rem) { .doc-wrap { grid-template-columns: 15rem 1fr; gap: var(--sp-3xl); } }
-.doc-side { position: sticky; top: calc(var(--nav-h) + var(--sp-md)); align-self: start; display: flex; flex-direction: column; gap: var(--sp-lg); }
+.doc-side { display: flex; flex-direction: column; gap: var(--sp-lg); }
+/* Sticky only beside the content. Stacked above it on a phone, a sticky
+   sidebar stayed pinned while the page scrolled underneath and the two
+   read over each other. */
+@media (min-width: 64rem) {
+  .doc-side { position: sticky; top: calc(var(--nav-h) + var(--sp-md)); align-self: start; }
+}
+/* Phones: the doc links become a row of tabs; "On this page" is dropped
+   because the sections are a thumb-scroll away. */
+@media (max-width: 63.99rem) {
+  .doc-nav { flex-direction: row; gap: var(--sp-xs); overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--margin) * -1); padding-inline: var(--margin); }
+  .doc-nav::-webkit-scrollbar { display: none; }
+  .doc-nav__l { flex: 0 0 auto; border: 1px solid var(--medium-gray); border-radius: var(--r-pill); padding: .5em 1em; white-space: nowrap; }
+  .doc-nav__l.is-on { border-color: var(--accent); background: var(--accent-deep); }
+  .doc-toc, .doc-toc__t { display: none; }
+  .doc-wrap { gap: var(--sp-xl); }
+}
 .doc-nav, .doc-toc { display: flex; flex-direction: column; gap: var(--sp-2xs); }
 .doc-nav__l, .doc-toc a {
   font-size: var(--fs-small); color: var(--muted); padding: .35em 0;
@@ -116,6 +132,10 @@ a.p-card:hover { transform: translateY(-3px); }
 @media (min-width: 52rem) { .svc { grid-template-columns: auto 12rem 1fr auto; gap: var(--sp-lg); } }
 .svc__dot { width: .5rem; height: .5rem; border-radius: 999px; flex: 0 0 auto; }
 .svc__dot--ok { background: #4ade80; box-shadow: 0 0 0 3px #4ade8022; }
+.svc__dot--bad { background: #f87171; box-shadow: 0 0 0 3px #f8717122; }
+.svc__dot--wait { background: var(--muted); animation: svc-pulse 1.2s ease-in-out infinite; }
+@keyframes svc-pulse { 50% { opacity: .35; } }
+@media (min-width: 52rem) { .svc { grid-template-columns: auto 16rem 1fr; } }
 .svc__n { font-size: var(--fs-small); }
 .svc__bars { display: none; gap: 2px; }
 @media (min-width: 52rem) { .svc__bars { display: flex; } }

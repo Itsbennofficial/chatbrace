@@ -248,6 +248,10 @@ ul { list-style: none; margin: 0; padding: 0; }
   background: var(--black);
   padding: calc(var(--nav-h) + 2rem + env(safe-area-inset-top, 0px)) var(--margin) calc(2rem + env(safe-area-inset-bottom, 0px));
   display: grid; align-content: space-between; gap: 2rem;
+  /* Without an explicit track the implicit column sizes to its content, and
+     the link grid's content is two 14rem columns: on a phone the whole menu
+     came out ~620px wide and the right-hand half was off-screen. */
+  grid-template-columns: minmax(0, 1fr);
   overflow-y: auto;
   clip-path: circle(0 at calc(100% - 2rem) 2rem);
   transition: clip-path .7s var(--ease), visibility 0s linear .7s;
@@ -260,6 +264,16 @@ ul { list-style: none; margin: 0; padding: 0; }
 }
 .menu__logo { position: fixed; top: calc(1.2rem + env(safe-area-inset-top, 0px)); left: var(--margin); }
 .menu__grid { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); max-width: var(--max); width: 100%; margin-inline: auto; }
+/* Phones: two columns that share the screen, so the whole menu is visible
+   without sideways scrolling and with little vertical scrolling. Very narrow
+   screens fall back to one. */
+@media (max-width: 560px) {
+  .menu__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1.25rem; }
+  .menu__group a { overflow-wrap: anywhere; }
+}
+@media (max-width: 340px) {
+  .menu__grid { grid-template-columns: minmax(0, 1fr); }
+}
 .menu__group h3 { margin-bottom: .75rem; }
 .menu__group a {
   display: block; padding-block: .3rem;
@@ -274,6 +288,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 body.menu-open .nav__menu .i-close { display: block; }
 body.menu-open .nav__menu .i-menu { display: none; }
 body.menu-open { overflow: hidden; }
+/* The menu is the whole screen. Our own chat button must not sit on its links. */
+body.menu-open [data-chatbrace] { display: none; }
 
 /* ==========================================================================
    Hero

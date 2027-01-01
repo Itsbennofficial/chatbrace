@@ -22,4 +22,5 @@ await build({ ...shared, entryPoints: ["worker/index.ts"], outfile: "dist/worker
 await build({ ...shared, entryPoints: ["worker/migrate.ts"], outfile: "dist/migrate.mjs" });
 await build({ ...shared, entryPoints: ["worker/mail-events.ts"], outfile: "dist/mail-events.mjs" });
 await build({ ...shared, entryPoints: ["worker/mail-system-domain.ts"], outfile: "dist/mail-system-domain.mjs" });
-console.log("worker, migrate, mail-events and mail-system-domain bundled");
+await build({ ...shared, entryPoints: ["worker/site-bot.ts"], outfile: "dist/site-bot.mjs" });
+console.log("worker, migrate, mail-events, mail-system-domain and site-bot bundled");

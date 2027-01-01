@@ -45,7 +45,7 @@ export function BentoGrid() {
         </div>
 
         <div className="relative grid gap-5 lg:grid-cols-3">
-          <FloatPill value="3.9kb" label="gzipped" className="-top-5 left-[6%] hidden lg:flex" />
+          <FloatPill value="<8kb" label="gzipped" className="-top-5 left-[6%] hidden lg:flex" />
           <FloatPill value="1.2s" label="to answer" tone="#4ade80" className="-top-4 right-[8%] hidden lg:flex" />
           <FloatPill value="0" label="cookies set" tone="#7dd3fc" className="-bottom-5 left-[42%] hidden lg:flex" />
 

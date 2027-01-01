@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { rateLimit, clientIp, hashIp } from "@/lib/ratelimit";
+import { db, salesEnquiries } from "@/db";
 
 export const dynamic = "force-dynamic";
 
@@ -68,9 +69,26 @@ export async function POST(req: Request) {
     createdAt: new Date().toISOString(),
   };
 
-  // TODO(phase-4): persist to sales_enquiries FIRST, then email.
-  // Storing before sending means a mail outage cannot lose a lead.
-  console.log("[sales_enquiry]", JSON.stringify(record));
+  // Stored FIRST, then emailed: a mail outage cannot lose a lead. If the
+  // database refuses it, say so — "sent" would be a lie the visitor acts on.
+  try {
+    const [row] = await db.insert(salesEnquiries).values({
+      name: record.name,
+      email: record.email,
+      company: record.company || null,
+      // The table has no volume column; it reads best next to the message.
+      message: record.volume ? `${record.message}\n\n[Monthly volume: ${record.volume}]` : record.message,
+      sourcePage: record.sourcePage || null,
+      ipHash: record.ipHash,
+    }).returning({ id: salesEnquiries.id });
+    console.log("[sales_enquiry] stored", row!.id);
+  } catch (err) {
+    console.error("[sales_enquiry] could not store", err);
+    return NextResponse.json(
+      { ok: false, error: "We couldn't save your message. Please try again in a moment." },
+      { status: 500 }
+    );
+  }
 
   if (process.env.RESEND_API_KEY) {
     try {

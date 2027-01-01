@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Status — ChatBrace</title>
-<meta name="description" content="Live service status and 90-day uptime for every part of ChatBrace.">
+<meta name="description" content="Live status of the ChatBrace website, database, cache and widget, checked from your browser.">
 <meta name="theme-color" content="#040404">
 <meta property="og:title" content="Status — ChatBrace">
-<meta property="og:description" content="Live service status and 90-day uptime for every part of ChatBrace.">
+<meta property="og:description" content="Live status of the ChatBrace website, database, cache and widget, checked from your browser.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/img/arena.webp">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 40'%3E%3Cg fill='%23ee421b' transform='skewX(-20)'%3E%3Crect x='16' y='14' width='9' height='24' rx='4.5'/%3E%3Crect x='29' y='2' width='9' height='36' rx='4.5'/%3E%3Crect x='42' y='9' width='9' height='29' rx='4.5'/%3E%3C/g%3E%3C/svg%3E">
@@ -39,7 +39,7 @@
         <div class="dropdown">
           <a href="/product/knowledge"><span class="dd-ico"><svg><use href="#mark"/></svg></span><strong>Knowledge</strong><span class="small">Paste your docs and policies; answers come straight from them</span></a>
           <a href="/chatbox-designs"><span class="dd-ico"><svg><use href="#arrow-ur"/></svg></span><strong>Designs</strong><span class="small">Twenty-four chatbox designs, free on every plan</span></a>
-          <a href="/product/widget"><span class="dd-ico"><svg><use href="#plus"/></svg></span><strong>Widget</strong><span class="small">One script tag, 3.9kb gzipped, isolated in a shadow root</span></a>
+          <a href="/product/widget"><span class="dd-ico"><svg><use href="#plus"/></svg></span><strong>Widget</strong><span class="small">One script tag, under 8kb gzipped, isolated in a shadow root</span></a>
           <a href="/product/analytics"><span class="dd-ico"><svg><use href="#arrow-r"/></svg></span><strong>Insights</strong><span class="small">Every unanswered question, ranked by how often it is asked</span></a>
           <a href="/product/mail"><span class="dd-ico"><svg><use href="#arrow-dl"/></svg></span><strong>Mail <em class="soon">Soon</em></strong><span class="small">Email API, broadcasts and inbound mail, from your own domain</span></a>
         </div>
@@ -104,41 +104,64 @@
 <section class="section ph">
   <div class="wrap">
     <p class="eyebrow rv">Status</p>
-    <h1 class="h1 display rv">All systems operational.</h1>
-    <p class="lead muted rv">Uptime for the last ninety days. If something breaks we say so here first, before anyone has to ask.</p>
+    <h1 class="h1 display rv">Is ChatBrace up?</h1>
+    <p class="lead muted rv">Every check on this page runs live from your browser when you open it. If something breaks, this is the first place to look.</p>
     
   </div>
 </section><section class="section"><div class="wrap">
-  <div class="status-head rv"><span class="svc__dot svc__dot--ok"></span><strong>All systems operational</strong><span class="small muted">Checked a moment ago</span></div>
-  <ul class="svcs"><li class="svc rv" style="--i:0">
-  <span class="svc__dot svc__dot--ok" aria-hidden="true"></span>
-  <span class="svc__n">Chat API</span>
-  <span class="svc__bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-  <span class="small muted svc__u">99.98%</span>
-</li><li class="svc rv" style="--i:1">
-  <span class="svc__dot svc__dot--ok" aria-hidden="true"></span>
+  <div class="status-head rv" data-head><span class="svc__dot svc__dot--wait"></span><strong data-sum>Checking every service…</strong><span class="small muted" data-when></span></div>
+  <ul class="svcs"><li class="svc rv" style="--i:0" data-svc="app">
+  <span class="svc__dot svc__dot--wait" aria-hidden="true"></span>
+  <span class="svc__n">Website and dashboard</span>
+  <span class="small muted svc__u" data-u>Checking…</span>
+</li><li class="svc rv" style="--i:1" data-svc="db">
+  <span class="svc__dot svc__dot--wait" aria-hidden="true"></span>
+  <span class="svc__n">Database</span>
+  <span class="small muted svc__u" data-u>Checking…</span>
+</li><li class="svc rv" style="--i:2" data-svc="redis">
+  <span class="svc__dot svc__dot--wait" aria-hidden="true"></span>
+  <span class="svc__n">Cache and rate limiting</span>
+  <span class="small muted svc__u" data-u>Checking…</span>
+</li><li class="svc rv" style="--i:3" data-svc="widget">
+  <span class="svc__dot svc__dot--wait" aria-hidden="true"></span>
   <span class="svc__n">Widget delivery</span>
-  <span class="svc__bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-  <span class="small muted svc__u">100%</span>
-</li><li class="svc rv" style="--i:2">
-  <span class="svc__dot svc__dot--ok" aria-hidden="true"></span>
-  <span class="svc__n">Dashboard</span>
-  <span class="svc__bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-  <span class="small muted svc__u">99.99%</span>
-</li><li class="svc rv" style="--i:3">
-  <span class="svc__dot svc__dot--ok" aria-hidden="true"></span>
-  <span class="svc__n">Model provider</span>
-  <span class="svc__bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-  <span class="small muted svc__u">99.94%</span>
-</li><li class="svc rv" style="--i:4">
-  <span class="svc__dot svc__dot--ok" aria-hidden="true"></span>
-  <span class="svc__n">Webhooks</span>
-  <span class="svc__bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-  <span class="small muted svc__u">99.99%</span>
+  <span class="small muted svc__u" data-u>Checking…</span>
+</li><li class="svc rv" style="--i:4" data-svc="config">
+  <span class="svc__dot svc__dot--wait" aria-hidden="true"></span>
+  <span class="svc__n">Widget API</span>
+  <span class="small muted svc__u" data-u>Checking…</span>
 </li></ul>
-  <h2 class="h4 rv status-h">Recent incidents</h2>
-  <div class="p-card rv"><p class="small muted">No incidents in the last ninety days.</p></div>
+  <p class="small muted status-h">We don't publish uptime history yet. When something goes wrong we post it here and on the <a href="/changelog" style="color:var(--accent)">changelog</a>.</p>
 </div></section>
+<script>
+(() => {
+  const row = (k, ok, text) => {
+    const li = document.querySelector('[data-svc="' + k + '"]'); if (!li) return;
+    li.querySelector('.svc__dot').className = 'svc__dot ' + (ok ? 'svc__dot--ok' : 'svc__dot--bad');
+    li.querySelector('[data-u]').textContent = text;
+  };
+  const timed = async (url) => { const t = performance.now(); const r = await fetch(url, { cache: 'no-store' }); return [r, Math.round(performance.now() - t)]; };
+  const checks = [
+    timed('/api/health').then(async ([r, ms]) => {
+      const j = await r.json().catch(() => ({}));
+      row('app', r.ok, r.ok ? 'Operational · ' + ms + ' ms' : 'Not responding');
+      row('db', !!j.db, j.db ? 'Operational' : 'Unavailable');
+      row('redis', !!j.redis, j.redis ? 'Operational' : 'Unavailable');
+      return r.ok && j.db && j.redis;
+    }).catch(() => { ['app','db','redis'].forEach(k => row(k, false, 'Not responding')); return false; }),
+    timed('/widget.js').then(([r, ms]) => { row('widget', r.ok, r.ok ? 'Operational · ' + ms + ' ms' : 'Not responding'); return r.ok; })
+      .catch(() => { row('widget', false, 'Not responding'); return false; }),
+    timed('/api/widget/config?key=cb_site_chatbrace').then(([r, ms]) => { row('config', r.ok, r.ok ? 'Operational · ' + ms + ' ms' : 'Not responding'); return r.ok; })
+      .catch(() => { row('config', false, 'Not responding'); return false; }),
+  ];
+  Promise.all(checks).then((all) => {
+    const ok = all.every(Boolean);
+    document.querySelector('[data-head] .svc__dot').className = 'svc__dot ' + (ok ? 'svc__dot--ok' : 'svc__dot--bad');
+    document.querySelector('[data-sum]').textContent = ok ? 'All systems operational' : 'Some services are having trouble';
+    document.querySelector('[data-when]').textContent = 'Checked at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  });
+})();
+</script>
 </main>
 <footer class="footer" id="contact">
     <div class="wrap">
@@ -163,5 +186,7 @@
     </div>
   </footer>
 <script src="/site/assets/js/main.js" defer></script>
+<!-- Our own assistant. The chatbot behind this key is created by worker/site-bot.ts. -->
+<script src="/widget.js" data-key="cb_site_chatbrace" defer></script>
 </body>
 </html>

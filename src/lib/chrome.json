@@ -20,7 +20,7 @@
           "href": "/product/widget",
           "icon": "plus",
           "title": "Widget",
-          "blurb": "One script tag, 3.9kb gzipped, isolated in a shadow root"
+          "blurb": "One script tag, under 8kb gzipped, isolated in a shadow root"
         },
         {
           "href": "/product/analytics",
